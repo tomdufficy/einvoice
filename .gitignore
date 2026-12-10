@@ -1,0 +1,21 @@
+node_modules/
+dist/
+.vite/
+coverage/
+*.log
+.env*
+
+# Never commit real invoices or customer data.
+# Only the blank input template under templates/ and synthetic fixtures are allowed.
+*.xlsx
+*.xlsm
+*.xls
+*.pdf
+*.xml
+!templates/*.xlsx
+!fixtures/**/*.xml
+!fixtures/**/*.pdf
+!fixtures/**/*.xlsx
+
+# Local editor/preview config
+.claude/

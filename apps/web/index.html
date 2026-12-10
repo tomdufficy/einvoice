@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Local-only: the page may not send data anywhere except its own origin. Keep this strict. -->
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>E-Invoice</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <h1>E-Invoice</h1>
+      <p class="sub">Excel → EN 16931 · runs entirely on this computer</p>
+    </header>
+
+    <section class="card">
+      <h2 class="eyebrow">Input</h2>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept=".xlsx" hidden>
+        <span class="drop-title">Drop an invoice workbook</span>
+        <span class="drop-hint">or click to choose a .xlsx file. Nothing is uploaded.</span>
+      </label>
+      <button class="link" id="sample" type="button">Use the sample invoice</button>
+    </section>
+
+    <section class="card" id="summary" hidden>
+      <h2 class="eyebrow">Invoice</h2>
+      <dl class="facts" id="facts"></dl>
+    </section>
+
+    <section class="card" id="checks" hidden>
+      <h2 class="eyebrow">Checks</h2>
+      <ul class="issues" id="issues"></ul>
+    </section>
+
+    <section class="card">
+      <h2 class="eyebrow">Generate</h2>
+      <p class="muted">The same EN 16931 data, as XRechnung UBL or as a ZUGFeRD PDF with the XML embedded as factur-x.xml.</p>
+      <button class="primary" id="btn-xr" type="button" disabled>XRechnung XML</button>
+      <button class="secondary" id="btn-zf" type="button" disabled>ZUGFeRD PDF</button>
+      <p class="status" id="status"></p>
+    </section>
+
+    <footer class="foot">Version <span id="version"></span> · no data leaves this device</footer>
+  </main>
+  <script type="module" src="./src/main.ts"></script>
+</body>
+</html>

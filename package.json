@@ -1,0 +1,27 @@
+{
+  "name": "einvoice",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Local-only converter from finance Excel files to EN 16931 e-invoices (XRechnung / ZUGFeRD).",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @einvoice/web",
+    "build": "npm run build -w @einvoice/web",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "vite": "^6.0.0",
+    "vitest": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT"
+}

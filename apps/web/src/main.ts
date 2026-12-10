@@ -1,0 +1,79 @@
+import { computeTotals, formatCents, hasBlockingIssues, KINDS, sampleInvoice, typeCodeOf, validate, type Invoice, type Issue } from "@einvoice/core";
+
+declare const __APP_VERSION__: string;
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+$("version").textContent = __APP_VERSION__;
+
+function render(inv: Invoice) {
+  const t = computeTotals(inv);
+  const facts: [string, string][] = [
+    ["Type", `${KINDS[inv.kind].labelDe} (${typeCodeOf(inv)})`],
+    ["Number", inv.number],
+    ["Date", inv.issueDate],
+    ["Customer", inv.buyer.name],
+    ["Net", `${formatCents(t.taxExclusive)} ${inv.currency}`],
+    ["VAT", `${formatCents(t.tax)} ${inv.currency}`],
+    ["Total due", `${formatCents(t.payable)} ${inv.currency}`],
+  ];
+  $("facts").replaceChildren(...facts.flatMap(([k, v]) => [el("dt", k), el("dd", v)]));
+  $("summary").hidden = false;
+
+  const xr = validate(inv, "xrechnung");
+  const zf = validate(inv, "zugferd");
+  const all = dedupe([...zf, ...xr.map((i) => ({ ...i, message: `XRechnung: ${i.message}` }))]);
+  $("issues").replaceChildren(...(all.length ? all.map(issueItem) : [el("li", "No issues found.")]));
+  $("checks").hidden = false;
+
+  ($("btn-xr") as HTMLButtonElement).disabled = hasBlockingIssues(xr);
+  ($("btn-zf") as HTMLButtonElement).disabled = hasBlockingIssues(zf);
+  const status = $("status");
+  const blocked = hasBlockingIssues(zf);
+  status.className = `status ${blocked ? "bad" : "ok"}`;
+  status.textContent = blocked ? "Fix the red items before generating." : "All required EN 16931 fields are present.";
+}
+
+function dedupe(issues: Issue[]) {
+  const seen = new Set<string>();
+  return issues.filter((i) => {
+    const k = i.rule + (i.field ?? "");
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
+}
+
+function issueItem(i: Issue) {
+  const li = el("li", "");
+  li.className = i.severity;
+  const body = el("div", i.message);
+  body.append(el("small", [i.field, i.rule].filter(Boolean).join(" · ")));
+  li.append(body);
+  return li;
+}
+
+function el(tag: string, text: string) {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  return e;
+}
+
+$("sample").addEventListener("click", () => render(sampleInvoice));
+
+const notYet = (what: string) => () => {
+  $("status").className = "status";
+  $("status").textContent = `${what} output is not implemented yet.`;
+};
+$("btn-xr").addEventListener("click", notYet("XRechnung"));
+$("btn-zf").addEventListener("click", notYet("ZUGFeRD"));
+
+const drop = $("drop");
+const onFile = (f: File | undefined) => {
+  if (!f) return;
+  $("status").className = "status";
+  $("status").textContent = `Reading Excel (${f.name}) is not implemented yet. Try the sample invoice for now.`;
+};
+($("file") as HTMLInputElement).addEventListener("change", (e) => onFile((e.target as HTMLInputElement).files?.[0]));
+drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); onFile(e.dataTransfer?.files[0]); });
