@@ -1,5 +1,9 @@
-import { computeTotals, formatCents, hasBlockingIssues, KINDS, sampleInvoice, toXRechnungUbl, typeCodeOf, validate, type Invoice, type Issue } from "@einvoice/core";
+import { computeTotals, formatCents, hasBlockingIssues, KINDS, sampleInvoice, toXRechnungUbl, toZugferdCii, typeCodeOf, validate, type Invoice, type Issue } from "@einvoice/core";
 import { setupInstallButton, setupUpdates } from "./pwa";
+import { loadLogo, setupLogoPicker } from "./logo";
+import fontRegularUrl from "@einvoice/pdf/assets/Inter_400Regular.ttf?url";
+import fontBoldUrl from "@einvoice/pdf/assets/Inter_600SemiBold.ttf?url";
+import iccUrl from "@einvoice/pdf/assets/sRGB_IEC61966_2_1.icc?url";
 
 declare const __APP_VERSION__: string;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -65,8 +69,8 @@ function el(tag: string, text: string) {
 $("sample").addEventListener("click", () => render(sampleInvoice));
 
 /** Saves a file through the browser. Created on this computer; nothing is uploaded. */
-function download(content: string, filename: string, type: string) {
-  const url = URL.createObjectURL(new Blob([content], { type }));
+function download(content: string | Uint8Array, filename: string, type: string) {
+  const url = URL.createObjectURL(new Blob([content as BlobPart], { type }));
   const a = document.createElement("a");
   a.href = url;
   a.download = filename.replace(/[\\/:*?"<>|]/g, "_");
@@ -74,17 +78,39 @@ function download(content: string, filename: string, type: string) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-const notYet = (what: string) => () => {
-  $("status").className = "status";
-  $("status").textContent = `${what} output is not implemented yet.`;
-};
 $("btn-xr").addEventListener("click", () => {
   if (!current) return;
   download(toXRechnungUbl(current), `XRechnung_${current.number}.xml`, "application/xml");
   $("status").className = "status ok";
   $("status").textContent = `Saved XRechnung_${current.number}.xml`;
 });
-$("btn-zf").addEventListener("click", notYet("ZUGFeRD"));
+const bytes = async (url: string) => new Uint8Array(await (await fetch(url)).arrayBuffer());
+
+$("btn-zf").addEventListener("click", async () => {
+  if (!current) return;
+  const inv = current;
+  const status = $("status");
+  status.className = "status";
+  status.textContent = "Creating PDF…";
+  try {
+    const { buildZugferdPdf } = await import("@einvoice/pdf");
+    const logo = loadLogo();
+    const pdf = await buildZugferdPdf(inv, toZugferdCii(inv), {
+      fontRegular: await bytes(fontRegularUrl),
+      fontBold: await bytes(fontBoldUrl),
+      iccProfile: await bytes(iccUrl),
+      ...(logo ? { logo } : {}),
+    });
+    download(pdf, `ZUGFeRD_${inv.number}.pdf`, "application/pdf");
+    status.className = "status ok";
+    status.textContent = `Saved ZUGFeRD_${inv.number}.pdf`;
+  } catch (e) {
+    status.className = "status bad";
+    status.textContent = `Couldn't create the PDF: ${e instanceof Error ? e.message : String(e)}`;
+  }
+});
+
+setupLogoPicker();
 
 const drop = $("drop");
 const onFile = (f: File | undefined) => {
