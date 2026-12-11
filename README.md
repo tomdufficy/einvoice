@@ -19,7 +19,7 @@ machine: the page's Content-Security-Policy (`connect-src 'self'`) stops it from
 |---|---|
 | `packages/core` | The invoice model (EN 16931 fields), invoice-type codes, money maths, checks, and later the XML writers |
 | `packages/pdf` | PDF/A-3 output and embedding the XML (planned) |
-| `apps/web` | The installable browser app (UI) |
+| `apps/web` | The installable browser app (UI) and its help pages (`help/`) |
 | `templates/` | The Excel input template |
 | `fixtures/` | **Made-up** test invoices, one or more per invoice type, with expected output |
 | `tools/validate` | Runs the official validators (KoSIT, Mustang, veraPDF) in CI |
