@@ -27,34 +27,45 @@ machine: the page's Content-Security-Policy (`connect-src 'self'`) stops it from
 
 ## What the Excel file must contain
 
-At a minimum, the app needs the information below. The example values are made up.
+What the Excel file needs depends on the file you generate: **XRechnung** (XML) or **ZUGFeRD** (PDF).
+**Yes** means the field must be filled in for that format. The example values are made up.
 
 **Invoice**
 
-| Field | Example | Required |
-|---|---|---|
-| Invoice type | Rechnung / Abschlagsrechnung / Schlussrechnung / Gutschrift / Stornorechnung / Kumulative Anzahlungsrechnung | ✅ |
-| Invoice number | 2027-0001 | ✅ |
-| Invoice date | 2027-01-15 | ✅ |
-| Service period (from – to) or delivery date | 2026-12-01 – 2026-12-31 | ✅ |
-| Due date | 2027-02-14 | – |
-| Customer reference (Leitweg-ID for public-sector customers) | PO-4711 | ✅ for XRechnung |
-| Earlier invoice number and date | 2026-0042, 2026-11-15 | ✅ for Schlussrechnung, Gutschrift / Stornorechnung, Kumulative Anzahlungsrechnung |
-| Total incl. VAT (to cross-check the app's calculation) | 15,731.80 | – |
-
-**Seller (us) and customer**
-
-| Field | Seller example | Customer example | Required |
+| Field | Example | XRechnung | ZUGFeRD |
 |---|---|---|---|
-| Name | Muster Planung GmbH | Beispiel Bau GmbH | ✅ |
-| Street, postcode, city | Beispielweg 1, 10115 Berlin | Musterstraße 1, 20095 Hamburg | ✅ |
-| Country | DE | DE | ✅ |
-| VAT ID | DE999999999 | DE888888888 | ✅ seller; customer if known |
-| Invoice email | rechnung@muster-planung.example | eingangsrechnung@beispiel-bau.example | ✅ for XRechnung (both) |
-| Contact name, phone, email | Buchhaltung, +49 30 0000000, buchhaltung@muster-planung.example | – | ✅ for XRechnung (seller) |
-| IBAN | DE89 3704 0044 0532 0130 00 | – | ✅ |
+| Invoice type | Rechnung | Yes | Yes |
+| Invoice number | 2027-0001 | Yes | Yes |
+| Invoice date | 2027-01-15 | Yes | Yes |
+| Service period (from – to) or delivery date | 2026-12-01 – 2026-12-31 | Yes | Yes |
+| Customer reference (Leitweg-ID for public-sector customers) | PO-4711 | Yes | No |
+| Earlier invoice number and date | 2026-0042, 2026-11-15 | Some types¹ | Some types¹ |
+| Due date | 2027-02-14 | No | No |
+| Total incl. VAT, to cross-check the app's calculation | 15,731.80 | No | No |
 
-**Lines** (one row per item)
+¹ Schlussrechnung, Gutschrift / Stornorechnung and Kumulative Anzahlungsrechnung.
+
+**Seller (us)**
+
+| Field | Example | XRechnung | ZUGFeRD |
+|---|---|---|---|
+| Name | Muster Planung GmbH | Yes | Yes |
+| Street, postcode, city, country | Beispielweg 1, 10115 Berlin, DE | Yes | Yes |
+| VAT ID | DE999999999 | Yes | Yes |
+| IBAN | DE89 3704 0044 0532 0130 00 | Yes | Yes |
+| Invoice email | rechnung@muster-planung.example | Yes | No |
+| Contact name, phone, email | Buchhaltung, +49 30 0000000, buchhaltung@muster-planung.example | Yes | No |
+
+**Customer**
+
+| Field | Example | XRechnung | ZUGFeRD |
+|---|---|---|---|
+| Name | Beispiel Bau GmbH | Yes | Yes |
+| Street, postcode, city, country | Musterstraße 1, 20095 Hamburg, DE | Yes | Yes |
+| Invoice email | eingangsrechnung@beispiel-bau.example | Yes | No |
+| VAT ID | DE888888888 | No | No |
+
+**Lines**: one row per item. All five columns are required for both formats.
 
 | Description | Quantity | Unit | Unit price (net) | VAT rate |
 |---|---|---|---|---|
