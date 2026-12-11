@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeTotals, hasBlockingIssues, ibanIsValid, sampleInvoice, toCents, validate, vatOf, type Invoice } from "../src";
+import { computeTotals, hasBlockingIssues, ibanIsValid, sampleInvoice, toCents, toXRechnungUbl, validate, vatOf, type Invoice } from "../src";
 
 describe("money", () => {
   it("parses decimals without float drift", () => {
@@ -49,5 +49,26 @@ describe("validate", () => {
   it("rejects type codes not allowed in XRechnung", () => {
     const inv: Invoice = { ...sampleInvoice, typeCodeOverride: "386" };
     expect(validate(inv, "xrechnung").map((i) => i.rule)).toContain("BR-DE-17");
+  });
+});
+
+describe("XRechnung writer", () => {
+  it("writes an Invoice with the XRechnung 3.0 identifiers and totals", () => {
+    const xml = toXRechnungUbl(sampleInvoice);
+    expect(xml).toContain("<ubl:Invoice ");
+    expect(xml).toContain("urn:xeinkauf.de:kosit:xrechnung_3.0");
+    expect(xml).toContain("<cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>");
+    expect(xml).toContain('<cbc:PayableAmount currencyID="EUR">15731.80</cbc:PayableAmount>');
+    expect(xml).toContain('<cbc:TaxAmount currencyID="EUR">2511.80</cbc:TaxAmount>');
+  });
+  it("writes code 381 as a CreditNote", () => {
+    const xml = toXRechnungUbl({ ...sampleInvoice, kind: "creditOrCancellation", precedingInvoices: [{ number: "1", issueDate: "2026-01-01" }] });
+    expect(xml).toContain("<ubl:CreditNote ");
+    expect(xml).toContain("<cbc:CreditNoteTypeCode>381</cbc:CreditNoteTypeCode>");
+    expect(xml).toContain("<cac:CreditNoteLine>");
+  });
+  it("escapes special characters", () => {
+    const xml = toXRechnungUbl({ ...sampleInvoice, buyer: { ...sampleInvoice.buyer, name: "Müller & Söhne <GmbH>" } });
+    expect(xml).toContain("Müller &amp; Söhne &lt;GmbH&gt;");
   });
 });

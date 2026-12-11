@@ -1,4 +1,4 @@
-import { computeTotals, formatCents, hasBlockingIssues, KINDS, sampleInvoice, typeCodeOf, validate, type Invoice, type Issue } from "@einvoice/core";
+import { computeTotals, formatCents, hasBlockingIssues, KINDS, sampleInvoice, toXRechnungUbl, typeCodeOf, validate, type Invoice, type Issue } from "@einvoice/core";
 import { setupInstallButton, setupUpdates } from "./pwa";
 
 declare const __APP_VERSION__: string;
@@ -6,7 +6,10 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 
 $("version").textContent = __APP_VERSION__;
 
+let current: Invoice | undefined;
+
 function render(inv: Invoice) {
+  current = inv;
   const t = computeTotals(inv);
   const facts: [string, string][] = [
     ["Type", `${KINDS[inv.kind].labelDe} (${typeCodeOf(inv)})`],
@@ -61,11 +64,26 @@ function el(tag: string, text: string) {
 
 $("sample").addEventListener("click", () => render(sampleInvoice));
 
+/** Saves a file through the browser. Created on this computer; nothing is uploaded. */
+function download(content: string, filename: string, type: string) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename.replace(/[\\/:*?"<>|]/g, "_");
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 const notYet = (what: string) => () => {
   $("status").className = "status";
   $("status").textContent = `${what} output is not implemented yet.`;
 };
-$("btn-xr").addEventListener("click", notYet("XRechnung"));
+$("btn-xr").addEventListener("click", () => {
+  if (!current) return;
+  download(toXRechnungUbl(current), `XRechnung_${current.number}.xml`, "application/xml");
+  $("status").className = "status ok";
+  $("status").textContent = `Saved XRechnung_${current.number}.xml`;
+});
 $("btn-zf").addEventListener("click", notYet("ZUGFeRD"));
 
 const drop = $("drop");
