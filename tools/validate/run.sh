@@ -22,4 +22,4 @@ cd ..
 
 # The validator exits with the number of rejected files, so CI fails if any file is rejected.
 rm -rf reports && mkdir reports
-java -jar .cache/validator.jar -s .cache/config/scenarios.xml -r .cache/config -o reports out/*.xml
+java -jar .cache/validator.jar -s .cache/config/scenarios.xml -r .cache/config -o reports out/xrechnung/*.xml

@@ -2,6 +2,7 @@ import type { Invoice, Party } from "./model";
 import { formatCents } from "./money";
 import { computeTotals, lineNet } from "./totals";
 import { typeCodeOf } from "./validate";
+import { el, render, type Node } from "./xml";
 
 /**
  * XRechnung 3.0 in UBL 2.1 syntax.
@@ -17,22 +18,6 @@ const NS = {
   cbc: "urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2",
 };
 
-const esc = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
-
-/** Builds XML from nested [tag, attrs?, children | text] tuples, skipping undefined entries. */
-type Node = [string, Record<string, string>, (Node | undefined)[] | string] | undefined;
-const el = (tag: string, content: (Node | undefined)[] | string | number | undefined, attrs: Record<string, string> = {}): Node =>
-  content === undefined || content === "" ? undefined : [tag, attrs, typeof content === "number" ? String(content) : content];
-
-function render(node: Node, indent = ""): string {
-  if (!node) return "";
-  const [tag, attrs, content] = node;
-  const a = Object.entries(attrs).map(([k, v]) => ` ${k}="${esc(v)}"`).join("");
-  if (typeof content === "string") return `${indent}<${tag}${a}>${esc(content)}</${tag}>\n`;
-  const inner = content.map((c) => render(c, indent + "  ")).join("");
-  return `${indent}<${tag}${a}>\n${inner}${indent}</${tag}>\n`;
-}
 
 const amount = (cents: number, currency: string) => (tag: string) => el(tag, formatCents(cents), { currencyID: currency });
 const percent = (rate: number) => String(Number(rate.toFixed(2)));

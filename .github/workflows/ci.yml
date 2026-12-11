@@ -27,7 +27,7 @@ jobs:
           bad=$(git ls-files | grep -Ei '\.(xlsx|xlsm|xls|pdf|xml)$' | grep -Ev '^(templates|fixtures)/' || true)
           if [ -n "$bad" ]; then echo "Data files outside templates/ or fixtures/:"; echo "$bad"; exit 1; fi
 
-  xrechnung:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +40,9 @@ jobs:
           distribution: temurin
           java-version: 21
       - run: npm ci
-      - name: Generate XRechnung test files
+      - name: Generate test files (XRechnung and ZUGFeRD)
         run: npx vite-node tools/validate/generate.ts
       - name: Validate with KoSIT validator (XRechnung 3.0.2)
         run: bash tools/validate/run.sh
+      - name: Validate ZUGFeRD PDFs with Mustang (PDF/A-3 and EN 16931)
+        run: bash tools/validate/run-zugferd.sh
