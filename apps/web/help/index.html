@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Help · E-Invoice</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="app help">
+    <header class="top">
+      <p class="sub"><a href="../">← Back to the app</a></p>
+      <h1>Help</h1>
+      <p class="sub">How to use E-Invoice and how it works</p>
+    </header>
+
+    <nav class="card toc" aria-label="Contents">
+      <h2 class="eyebrow">Contents</h2>
+      <ol>
+        <li><a href="#how-it-works">How it works</a></li>
+        <li><a href="#getting-started">Getting started</a></li>
+        <li><a href="#excel-template">The Excel template</a></li>
+        <li><a href="#invoice-types">Invoice types</a></li>
+        <li><a href="#checks">Checks and what they mean</a></li>
+        <li><a href="#formats">XRechnung or ZUGFeRD</a></li>
+        <li><a href="#privacy">Privacy and updates</a></li>
+      </ol>
+    </nav>
+
+    <section class="card" id="how-it-works">
+      <h2 class="eyebrow">How it works</h2>
+      <ol class="steps">
+        <li><strong>Load</strong> an invoice from the Excel template.</li>
+        <li><strong>Check.</strong> The app reads the invoice and checks it against the EN 16931 rules. Problems are listed with the field they concern.</li>
+        <li><strong>Generate</strong> an XRechnung XML file, a ZUGFeRD PDF, or both. They are built from the same data, so they always match.</li>
+        <li><strong>Send</strong> the file to the customer as you send invoices today.</li>
+      </ol>
+      <p class="muted">Everything happens inside your browser on this computer. Nothing is uploaded.</p>
+    </section>
+
+    <section class="card" id="getting-started">
+      <h2 class="eyebrow">Getting started</h2>
+      <ul>
+        <li>Open the app link in <strong>Microsoft Edge</strong> or Chrome.</li>
+        <li>To keep it in the Start menu and taskbar, choose <strong>⋯ → Apps → Install this site as an app</strong> in Edge.
+          It then opens in its own window and also works offline.</li>
+        <li>To see what the app does before you use your own invoices, click <strong>Use the sample invoice</strong>.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="excel-template">
+      <h2 class="eyebrow">The Excel template</h2>
+      <p class="soon">Coming soon. This section explains each field of the template once the template is ready.</p>
+    </section>
+
+    <section class="card" id="invoice-types">
+      <h2 class="eyebrow">Invoice types</h2>
+      <table>
+        <thead><tr><th>Type</th><th>Code</th><th>Needs earlier invoice number and date</th></tr></thead>
+        <tbody>
+          <tr><td>Rechnung</td><td>380</td><td>No</td></tr>
+          <tr><td>Abschlagsrechnung</td><td>326</td><td>No</td></tr>
+          <tr><td>Schlussrechnung</td><td>380</td><td>Yes, every earlier Abschlagsrechnung</td></tr>
+          <tr><td>Gutschrift / Stornorechnung</td><td>381</td><td>Yes, the invoice it corrects or cancels</td></tr>
+          <tr><td>Kumulative Anzahlungsrechnung</td><td>326</td><td>Yes, the earlier ones</td></tr>
+        </tbody>
+      </table>
+      <p class="muted">The code is the invoice type code in the e-invoice. The receiving system uses it to tell the types apart.</p>
+    </section>
+
+    <section class="card" id="checks">
+      <h2 class="eyebrow">Checks and what they mean</h2>
+      <ul class="issues legend">
+        <li class="error"><div><strong>Red: must fix.</strong> The file can't be generated until this is fixed.</div></li>
+        <li class="warning"><div><strong>Orange: please check.</strong> The file can be generated, but something looks unusual.</div></li>
+        <li class="info"><div><strong>Blue: for information.</strong> Nothing to do.</div></li>
+      </ul>
+      <p class="muted">Each message names the e-invoice field it concerns, e.g. <code>BT-1</code> (invoice number). The most common ones:</p>
+      <table>
+        <thead><tr><th>Message</th><th>What to do</th></tr></thead>
+        <tbody>
+          <tr><td>Invoice number / date / names / country missing</td><td>Fill in the field in the template.</td></tr>
+          <tr><td>Calculated total does not match the Excel total</td><td>Check quantities, prices and VAT rates in the lines. The app recalculates everything in whole cents.</td></tr>
+          <tr><td>Must reference the earlier invoice(s)</td><td>Enter the number and date of the invoice(s) this one relates to.</td></tr>
+          <tr><td>XRechnung needs a buyer reference</td><td>Enter the customer's reference. For public-sector customers this is their Leitweg-ID.</td></tr>
+          <tr><td>XRechnung needs a seller contact / electronic address</td><td>Fill in contact name, phone and email for us and the customer's invoice email.</td></tr>
+          <tr><td>Standard-rated VAT needs a rate above 0%</td><td>Check the VAT rate on that line (normally 19%).</td></tr>
+          <tr><td>The IBAN is not valid</td><td>Check the bank details for typos.</td></tr>
+          <tr><td>No delivery date or service period</td><td>Enter when the service was performed.</td></tr>
+          <tr><td>Amount due is negative</td><td>Check whether this should be a Gutschrift / Stornorechnung.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card" id="formats">
+      <h2 class="eyebrow">XRechnung or ZUGFeRD</h2>
+      <table>
+        <thead><tr><th></th><th>XRechnung</th><th>ZUGFeRD</th></tr></thead>
+        <tbody>
+          <tr><td>File</td><td>XML only</td><td>PDF with the XML inside (<code>factur-x.xml</code>)</td></tr>
+          <tr><td>People can read it</td><td>Only with a viewer</td><td>Yes, it opens like a normal PDF</td></tr>
+          <tr><td>Machines can read it</td><td>Yes</td><td>Yes, from the embedded XML</td></tr>
+          <tr><td>Typical use</td><td>Public-sector customers, and customers who ask for it</td><td>Customers who want a readable PDF too</td></tr>
+        </tbody>
+      </table>
+      <p class="muted">Both are e-invoices under EN 16931. With ZUGFeRD, the XML inside the PDF is what counts.</p>
+    </section>
+
+    <section class="card" id="privacy">
+      <h2 class="eyebrow">Privacy and updates</h2>
+      <ul>
+        <li>Invoices are read and generated <strong>only on this computer</strong>. The app is technically blocked from sending data anywhere.</li>
+        <li>Generated files are saved where you choose. Keep them as you keep invoices today.</li>
+        <li>Updates arrive automatically the next time you open the app. The version number is at the bottom of the app.</li>
+      </ul>
+    </section>
+
+    <footer class="foot"><a href="../">Back to the app</a></footer>
+  </main>
+</body>
+</html>
