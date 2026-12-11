@@ -37,6 +37,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .foot { text-align: center; font-size: 12px; }
 
 /* Links and help pages */
+.app.help { max-width: 860px; }
 a { color: var(--info); text-decoration: none; }
 a:hover { text-decoration: underline; }
 .help .card { line-height: 1.5; }
@@ -50,7 +51,6 @@ a:hover { text-decoration: underline; }
 .help code { font-size: 13px; background: var(--bg); padding: 1px 5px; border-radius: 6px; }
 .help .legend { padding-left: 0; }
 .help p { margin: 0; }
-.soon { color: var(--muted); font-style: italic; }
 section[id] { scroll-margin-top: 16px; }
 
 /* Install button and update message */
