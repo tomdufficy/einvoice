@@ -80,6 +80,7 @@ export function toXRechnungUbl(inv: Invoice): string {
 
   const doc = el(`ubl:${root}`, [
     el("cbc:CustomizationID", XRECHNUNG_CUSTOMIZATION_ID),
+    el("cbc:ProfileID", "urn:fdc:peppol.eu:2017:poacc:billing:01:1.0"),
     el("cbc:ID", inv.number),
     el("cbc:IssueDate", inv.issueDate),
     isCredit ? undefined : el("cbc:DueDate", inv.dueDate),

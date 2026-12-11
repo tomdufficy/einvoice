@@ -20,12 +20,6 @@ echo "${CONFIG_SHA256}  config.zip" | sha256sum -c -
 [ -d config ] || unzip -q config.zip -d config
 cd ..
 
+# The validator exits with the number of rejected files, so CI fails if any file is rejected.
 rm -rf reports && mkdir reports
 java -jar .cache/validator.jar -s .cache/config/scenarios.xml -r .cache/config -o reports out/*.xml
-
-failed=0
-for f in out/*.xml; do
-  report="reports/$(basename "${f%.xml}")-report.xml"
-  if grep -q "<rep:accept" "$report"; then echo "OK        $(basename "$f")"; else echo "REJECTED  $(basename "$f")"; failed=1; fi
-done
-exit $failed
