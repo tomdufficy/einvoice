@@ -25,3 +25,9 @@ for (const [name, invoice] of Object.entries(cases)) {
   writeFileSync(new URL(`zugferd/${name}.pdf`, out), await buildZugferdPdf(invoice, toZugferdCii(invoice), assets));
   console.log(`wrote ${name}`);
 }
+
+// One PDF with a logo (the app icon, a PNG with transparency) to check images stay PDF/A-3 valid.
+const logo = { type: "png" as const, bytes: new Uint8Array(readFileSync(new URL("../../apps/web/public/icon-512.png", import.meta.url))) };
+const inv = cases["rechnung"]!;
+writeFileSync(new URL("zugferd/rechnung-mit-logo.pdf", out), await buildZugferdPdf(inv, toZugferdCii(inv), { ...assets, logo }));
+console.log("wrote rechnung-mit-logo");

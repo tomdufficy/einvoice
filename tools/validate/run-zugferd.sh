@@ -16,7 +16,7 @@ failed=0
 for f in out/zugferd/*.pdf; do
   report=$(java -Xmx1G -Dfile.encoding=UTF-8 -jar .cache/mustang.jar --no-notices --action validate --source "$f" 2>&1 || true)
   if echo "$report" | grep -q 'summary status="valid"'; then
-    echo "OK        $(basename "$f")"
+    echo "OK        $(basename "$f")  [$(echo "$report" | grep -o "summary status=\"[a-z]*\"" | sort | uniq -c | tr -s " " | tr "\n" " ")]"
   else
     echo "INVALID   $(basename "$f")"
     echo "$report" | grep -E '<error|<warning|summary' | head -40

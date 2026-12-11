@@ -53,6 +53,13 @@
       <p class="muted">The same EN 16931 data, as XRechnung UBL or as a ZUGFeRD PDF with the XML embedded as factur-x.xml.</p>
       <button class="primary" id="btn-xr" type="button" disabled>XRechnung XML</button>
       <button class="secondary" id="btn-zf" type="button" disabled>ZUGFeRD PDF</button>
+      <div class="logo-row">
+        <span class="muted">Logo on the PDF</span>
+        <img id="logo-preview" alt="" hidden>
+        <button class="link" id="logo-choose" type="button">Choose logo</button>
+        <button class="link" id="logo-remove" type="button" hidden>Remove</button>
+        <input type="file" id="logo-file" accept="image/png,image/jpeg" hidden>
+      </div>
       <p class="status" id="status"></p>
     </section>
 
