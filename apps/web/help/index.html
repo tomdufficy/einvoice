@@ -8,6 +8,8 @@
   <meta name="referrer" content="no-referrer">
   <title>Help · E-Invoice</title>
   <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -23,7 +25,6 @@
       <ol>
         <li><a href="#how-it-works">How it works</a></li>
         <li><a href="#getting-started">Getting started</a></li>
-        <li><a href="#excel-template">The Excel template</a></li>
         <li><a href="#invoice-types">Invoice types</a></li>
         <li><a href="#checks">Checks and what they mean</a></li>
         <li><a href="#formats">XRechnung or ZUGFeRD</a></li>
@@ -34,7 +35,7 @@
     <section class="card" id="how-it-works">
       <h2 class="eyebrow">How it works</h2>
       <ol class="steps">
-        <li><strong>Load</strong> an invoice from the Excel template.</li>
+        <li><strong>Add your Excel file.</strong> Drag and drop it onto the app, or click the box to choose it.</li>
         <li><strong>Check.</strong> The app reads the invoice and checks it against the EN 16931 rules. Problems are listed with the field they concern.</li>
         <li><strong>Generate</strong> an XRechnung XML file, a ZUGFeRD PDF, or both. They are built from the same data, so they always match.</li>
         <li><strong>Send</strong> the file to the customer as you send invoices today.</li>
@@ -46,15 +47,11 @@
       <h2 class="eyebrow">Getting started</h2>
       <ul>
         <li>Open the app link in <strong>Microsoft Edge</strong> or Chrome.</li>
-        <li>To keep it in the Start menu and taskbar, choose <strong>⋯ → Apps → Install this site as an app</strong> in Edge.
-          It then opens in its own window and also works offline.</li>
+        <li>To keep it in the Start menu and taskbar, click <strong>Install app</strong> at the top of the app, or the install icon
+          at the right of Edge's address bar. It then opens in its own window.</li>
+        <li>After the first visit, the app also works <strong>without internet</strong>.</li>
         <li>To see what the app does before you use your own invoices, click <strong>Use the sample invoice</strong>.</li>
       </ul>
-    </section>
-
-    <section class="card" id="excel-template">
-      <h2 class="eyebrow">The Excel template</h2>
-      <p class="soon">Coming soon. This section explains each field of the template once the template is ready.</p>
     </section>
 
     <section class="card" id="invoice-types">
@@ -83,7 +80,7 @@
       <table>
         <thead><tr><th>Message</th><th>What to do</th></tr></thead>
         <tbody>
-          <tr><td>Invoice number / date / names / country missing</td><td>Fill in the field in the template.</td></tr>
+          <tr><td>Invoice number / date / names / country missing</td><td>Fill in the field in the Excel file.</td></tr>
           <tr><td>Calculated total does not match the Excel total</td><td>Check quantities, prices and VAT rates in the lines. The app recalculates everything in whole cents.</td></tr>
           <tr><td>Must reference the earlier invoice(s)</td><td>Enter the number and date of the invoice(s) this one relates to.</td></tr>
           <tr><td>XRechnung needs a buyer reference</td><td>Enter the customer's reference. For public-sector customers this is their Leitweg-ID.</td></tr>
@@ -115,7 +112,9 @@
       <ul>
         <li>Invoices are read and generated <strong>only on this computer</strong>. The app is technically blocked from sending data anywhere.</li>
         <li>Generated files are saved where you choose. Keep them as you keep invoices today.</li>
-        <li>Updates arrive automatically the next time you open the app. The version number is at the bottom of the app.</li>
+        <li>When a new version is available, a message appears at the top of the app. Click <strong>Reload</strong> to switch to it.
+          If you ignore it, the new version starts the next time you open the app. The version number is at the bottom of the app.</li>
+        <li>For offline use, the app keeps a copy of its own files on this computer. It never stores your invoices.</li>
       </ul>
     </section>
 

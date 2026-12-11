@@ -9,12 +9,22 @@
   <meta name="referrer" content="no-referrer">
   <title>E-Invoice</title>
   <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
   <main class="app">
+    <div class="update" id="update" role="status" hidden>
+      <span>A new version is available.</span>
+      <button class="primary small" id="reload" type="button">Reload</button>
+    </div>
+
     <header class="top">
-      <h1>E-Invoice</h1>
+      <div class="title-row">
+        <h1>E-Invoice</h1>
+        <button class="secondary small" id="install" type="button" hidden>Install app</button>
+      </div>
       <p class="sub">Excel → EN 16931 · runs entirely on this computer · <a href="./help/">Help</a></p>
     </header>
 

@@ -1,4 +1,5 @@
 import { computeTotals, formatCents, hasBlockingIssues, KINDS, sampleInvoice, typeCodeOf, validate, type Invoice, type Issue } from "@einvoice/core";
+import { setupInstallButton, setupUpdates } from "./pwa";
 
 declare const __APP_VERSION__: string;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -77,3 +78,9 @@ const onFile = (f: File | undefined) => {
 drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
 drop.addEventListener("dragleave", () => drop.classList.remove("over"));
 drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); onFile(e.dataTransfer?.files[0]); });
+
+setupUpdates((apply) => {
+  $("update").hidden = false;
+  $("reload").onclick = apply;
+});
+setupInstallButton($("install") as HTMLButtonElement);
