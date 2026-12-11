@@ -25,6 +25,44 @@ machine: the page's Content-Security-Policy (`connect-src 'self'`) stops it from
 | `tools/validate` | Runs the official validators (KoSIT, Mustang, veraPDF) in CI |
 | `docs/` | Field mapping and invoice types |
 
+## What the Excel file must contain
+
+At a minimum, the app needs the information below. The example values are made up.
+
+**Invoice**
+
+| Field | Example | Required |
+|---|---|---|
+| Invoice type | Rechnung / Abschlagsrechnung / Schlussrechnung / Gutschrift / Stornorechnung / Kumulative Anzahlungsrechnung | ✅ |
+| Invoice number | 2027-0001 | ✅ |
+| Invoice date | 2027-01-15 | ✅ |
+| Service period (from – to) or delivery date | 2026-12-01 – 2026-12-31 | ✅ |
+| Due date | 2027-02-14 | – |
+| Customer reference (Leitweg-ID for public-sector customers) | PO-4711 | ✅ for XRechnung |
+| Earlier invoice number and date | 2026-0042, 2026-11-15 | ✅ for Schlussrechnung, Gutschrift / Stornorechnung, Kumulative Anzahlungsrechnung |
+| Total incl. VAT (to cross-check the app's calculation) | 15,731.80 | – |
+
+**Seller (us) and customer**
+
+| Field | Seller example | Customer example | Required |
+|---|---|---|---|
+| Name | Muster Planung GmbH | Beispiel Bau GmbH | ✅ |
+| Street, postcode, city | Beispielweg 1, 10115 Berlin | Musterstraße 1, 20095 Hamburg | ✅ |
+| Country | DE | DE | ✅ |
+| VAT ID | DE999999999 | DE888888888 | ✅ seller; customer if known |
+| Invoice email | rechnung@muster-planung.example | eingangsrechnung@beispiel-bau.example | ✅ for XRechnung (both) |
+| Contact name, phone, email | Buchhaltung, +49 30 0000000, buchhaltung@muster-planung.example | – | ✅ for XRechnung (seller) |
+| IBAN | DE89 3704 0044 0532 0130 00 | – | ✅ |
+
+**Lines** (one row per item)
+
+| Description | Quantity | Unit | Unit price (net) | VAT rate |
+|---|---|---|---|---|
+| Entwurfsplanung, LPH 3 | 1 | lump sum | 12,500.00 | 19% |
+| Projektbesprechung | 6 | hour | 120.00 | 19% |
+
+The app calculates net, VAT and totals from the lines.
+
 ## Develop
 
 ```powershell
