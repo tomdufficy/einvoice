@@ -19,3 +19,6 @@ coverage/
 
 # Local editor/preview config
 .claude/
+tools/validate/out/
+tools/validate/reports/
+tools/validate/.cache/
