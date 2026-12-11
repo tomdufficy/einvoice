@@ -49,6 +49,7 @@ export function validate(inv: Invoice, target: Target): Issue[] {
   if (!inv.seller.address.countryCode) err("BR-09", "BT-40", "Seller country is missing.");
   if (!inv.buyer.address.countryCode) err("BR-11", "BT-55", "Customer country is missing.");
   if (inv.lines.length === 0) err("BR-16", "BG-25", "The invoice has no lines.");
+  if (!inv.seller.vatId) err("BR-CO-26", "BT-31", "Our VAT ID is missing.");
 
   // Type code
   const code = typeCodeOf(inv);
@@ -70,6 +71,10 @@ export function validate(inv: Invoice, target: Target): Issue[] {
       err("BR-DE-2", "BG-6", "XRechnung needs a seller contact (name, phone, email).");
     if (!inv.seller.email) err("BR-DE-SELLER-ADDR", "BT-34", "XRechnung needs the seller's electronic address (email).");
     if (!inv.buyer.email) err("BR-DE-BUYER-ADDR", "BT-49", "XRechnung needs the customer's electronic address (email).");
+    if (!inv.seller.address.city || !inv.seller.address.postcode)
+      err("BR-DE-3", "BT-37", "XRechnung needs our postcode and city.");
+    if (!inv.buyer.address.city || !inv.buyer.address.postcode)
+      err("BR-DE-8", "BT-52", "XRechnung needs the customer's postcode and city.");
   }
   if (inv.buyerIsPublicSector && !inv.buyerReference?.trim())
     err("LEITWEG-ID", "BT-10", "Public-sector client: the Leitweg-ID is required.");
@@ -99,6 +104,8 @@ export function validate(inv: Invoice, target: Target): Issue[] {
 
   // Cross-check against the total finance typed in Excel
   const totals = computeTotals(inv);
+  if (totals.payable > 0 && !inv.dueDate)
+    err("BR-CO-25", "BT-9", "A due date is needed when an amount is due.");
   if (inv.expectedGrossTotal !== undefined && inv.expectedGrossTotal !== totals.taxInclusive)
     err("TOTAL-MISMATCH", "BT-112",
       `Calculated total ${formatCents(totals.taxInclusive)} does not match the Excel total ${formatCents(inv.expectedGrossTotal)}.`);
