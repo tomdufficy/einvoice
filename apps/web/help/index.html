@@ -25,7 +25,6 @@
       <ol>
         <li><a href="#how-it-works">How it works</a></li>
         <li><a href="#getting-started">Getting started</a></li>
-        <li><a href="#excel-template">The Excel template</a></li>
         <li><a href="#invoice-types">Invoice types</a></li>
         <li><a href="#checks">Checks and what they mean</a></li>
         <li><a href="#formats">XRechnung or ZUGFeRD</a></li>
@@ -36,7 +35,7 @@
     <section class="card" id="how-it-works">
       <h2 class="eyebrow">How it works</h2>
       <ol class="steps">
-        <li><strong>Load</strong> an invoice from the Excel template.</li>
+        <li><strong>Add your Excel file.</strong> Drag and drop it onto the app, or click the box to choose it.</li>
         <li><strong>Check.</strong> The app reads the invoice and checks it against the EN 16931 rules. Problems are listed with the field they concern.</li>
         <li><strong>Generate</strong> an XRechnung XML file, a ZUGFeRD PDF, or both. They are built from the same data, so they always match.</li>
         <li><strong>Send</strong> the file to the customer as you send invoices today.</li>
@@ -53,11 +52,6 @@
         <li>After the first visit, the app also works <strong>without internet</strong>.</li>
         <li>To see what the app does before you use your own invoices, click <strong>Use the sample invoice</strong>.</li>
       </ul>
-    </section>
-
-    <section class="card" id="excel-template">
-      <h2 class="eyebrow">The Excel template</h2>
-      <p class="soon">Coming soon. This section explains each field of the template once the template is ready.</p>
     </section>
 
     <section class="card" id="invoice-types">
@@ -86,7 +80,7 @@
       <table>
         <thead><tr><th>Message</th><th>What to do</th></tr></thead>
         <tbody>
-          <tr><td>Invoice number / date / names / country missing</td><td>Fill in the field in the template.</td></tr>
+          <tr><td>Invoice number / date / names / country missing</td><td>Fill in the field in the Excel file.</td></tr>
           <tr><td>Calculated total does not match the Excel total</td><td>Check quantities, prices and VAT rates in the lines. The app recalculates everything in whole cents.</td></tr>
           <tr><td>Must reference the earlier invoice(s)</td><td>Enter the number and date of the invoice(s) this one relates to.</td></tr>
           <tr><td>XRechnung needs a buyer reference</td><td>Enter the customer's reference. For public-sector customers this is their Leitweg-ID.</td></tr>
