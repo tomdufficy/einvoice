@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
@@ -16,11 +15,14 @@
 <body>
   <main class="app help">
     <header class="top">
-      <p class="sub"><a href="../">← Back to the app</a></p>
-      <h1>Help</h1>
-      <p class="sub">How to use E-Invoice and how it works</p>
+      <div class="title-row">
+        <p class="sub"><a href="../" data-de="← Zurück zur App">← Back to the app</a></p>
+        <button class="link" id="lang" type="button"></button>
+      </div>
+      <h1 data-de="Hilfe">Help</h1>
+      <p class="sub" data-de="So verwenden Sie E-Invoice und so funktioniert es">How to use E-Invoice and how it works</p>
     </header>
-
+    <div data-lang="en" lang="en">
     <nav class="card toc" aria-label="Contents">
       <h2 class="eyebrow">Contents</h2>
       <ol>
@@ -38,7 +40,7 @@
       <h2 class="eyebrow">How it works</h2>
       <ol class="steps">
         <li><strong>Add your Excel file.</strong> Drag and drop it onto the app, or click the box to choose it.</li>
-        <li><strong>Check.</strong> Under Invoice, the app lists every value it found in the file. Green is found, red is missing and required, orange is missing and recommended. Type anything missing into its box. Our invoice email is remembered on this computer.</li>
+        <li><strong>Check.</strong> Under Invoice, the app lists every value it found in the file. Green ✓ is found, red × is missing and required, yellow ! is missing and recommended. Type anything missing into its box. Our invoice email is remembered on this computer.</li>
         <li><strong>Generate</strong> an XRechnung XML file, a ZUGFeRD PDF, or both. They are built from the same data, so they always match.</li>
         <li><strong>Send</strong> the file to the customer as you send invoices today.</li>
       </ol>
@@ -49,8 +51,8 @@
       <h2 class="eyebrow">Getting started</h2>
       <ul>
         <li>Open the app link in <strong>Microsoft Edge</strong> or Chrome.</li>
-        <li>To keep it in the Start menu and taskbar, click <strong>Install app</strong> at the top of the app, or the install icon
-          at the right of Edge's address bar. It then opens in its own window.</li>
+        <li>To keep it in the Start menu and taskbar, click <strong>Install app</strong> at the top of the app, or in Edge's menu
+          (…) choose <strong>Apps → Install this site as an app</strong>. It then opens in its own window.</li>
         <li>After the first visit, the app also works <strong>without internet</strong>.</li>
         <li>To put your company logo on the ZUGFeRD PDF, click <strong>Choose logo</strong> under Generate. The logo is kept only on this computer.</li>
         <li>To see what the app does before you use your own invoices, click <strong>Use the sample invoice</strong>.</li>
@@ -94,7 +96,7 @@
       </table>
       <p class="muted">The code is the invoice type code in the e-invoice. The receiving system uses it to tell the types apart.
         Earlier invoice numbers are not required by law or by EN 16931. They help the customer match the invoice, so the app
-        asks for them with an orange note.</p>
+        asks for them with a yellow note.</p>
       <p>The app chooses the type from the "Betreff" lines in the Excel file:</p>
       <ul>
         <li>"Schlussrechnung" → Schlussrechnung.</li>
@@ -109,10 +111,11 @@
       <h2 class="eyebrow">Checks and what they mean</h2>
       <ul class="issues legend">
         <li class="error"><div><strong>Red: must fix.</strong> The file can't be generated until this is fixed.</div></li>
-        <li class="warning"><div><strong>Orange: please check.</strong> The file can be generated, but something looks unusual.</div></li>
+        <li class="warning"><div><strong>Yellow: please check.</strong> The file can be generated, but something looks unusual.</div></li>
         <li class="info"><div><strong>Blue: for information.</strong> Nothing to do.</div></li>
+        <li class="ok-legend"><div><strong>Green: found.</strong> Shown in the field list under Invoice.</div></li>
       </ul>
-      <p class="muted">Each message names the e-invoice field it concerns, e.g. <code>BT-1</code> (invoice number). The most common ones:</p>
+      <p class="muted">Each mark has a symbol as well as a colour. Each message names the e-invoice field it concerns, e.g. <code>BT-1</code> (invoice number). The most common ones:</p>
       <table>
         <thead><tr><th>Message</th><th>What to do</th></tr></thead>
         <tbody>
@@ -154,11 +157,162 @@
         <li>When a new version is available, a message appears at the top of the app. Click <strong>Reload</strong> to switch to it.
           If you ignore it, the new version starts the next time you open the app. The version number is at the bottom of the app.</li>
         <li>For offline use, the app keeps a copy of its own files on this computer. It never stores your invoices.
-          It remembers only the logo and our invoice email, in this browser on this computer.</li>
+          It remembers only the logo, our invoice email and the language, in this browser on this computer.</li>
       </ul>
     </section>
 
-    <footer class="foot"><a href="../">Back to the app</a></footer>
+        </div>
+
+    <div data-lang="de" lang="de" hidden>
+    <nav class="card toc" aria-label="Inhalt">
+      <h2 class="eyebrow">Inhalt</h2>
+      <ol>
+        <li><a href="#so-funktioniert-es">So funktioniert es</a></li>
+        <li><a href="#erste-schritte">Erste Schritte</a></li>
+        <li><a href="#pflichtangaben">Was die Rechnung enthalten muss</a></li>
+        <li><a href="#rechnungsarten">Rechnungsarten</a></li>
+        <li><a href="#pruefungen">Prüfungen und ihre Bedeutung</a></li>
+        <li><a href="#formate">XRechnung oder ZUGFeRD</a></li>
+        <li><a href="#datenschutz">Datenschutz und Updates</a></li>
+      </ol>
+    </nav>
+
+    <section class="card" id="so-funktioniert-es">
+      <h2 class="eyebrow">So funktioniert es</h2>
+      <ol class="steps">
+        <li><strong>Excel-Datei hinzufügen.</strong> Ziehen Sie sie in die App, oder klicken Sie auf das Feld, um sie auszuwählen.</li>
+        <li><strong>Prüfen.</strong> Unter „Rechnung“ zeigt die App jeden Wert, den sie in der Datei gefunden hat. Grün ✓ heißt gefunden,
+          rot × heißt fehlt und ist Pflicht, gelb ! heißt fehlt und wird empfohlen. Tragen Sie Fehlendes in das jeweilige Feld ein.
+          Unsere Rechnungs-E-Mail wird auf diesem Computer gespeichert.</li>
+        <li><strong>Erstellen</strong> Sie eine XRechnung (XML-Datei), ein ZUGFeRD-PDF oder beides. Beide entstehen aus denselben Daten
+          und stimmen daher immer überein.</li>
+        <li><strong>Versenden</strong> Sie die Datei an den Kunden, wie Sie Rechnungen heute versenden.</li>
+      </ol>
+      <p class="muted">Alles geschieht im Browser auf diesem Computer. Es wird nichts hochgeladen.</p>
+    </section>
+
+    <section class="card" id="erste-schritte">
+      <h2 class="eyebrow">Erste Schritte</h2>
+      <ul>
+        <li>Öffnen Sie den Link zur App in <strong>Microsoft Edge</strong> oder Chrome.</li>
+        <li>Um sie im Startmenü und in der Taskleiste zu haben, klicken Sie oben in der App auf <strong>App installieren</strong>, oder
+          wählen Sie im Edge-Menü (…) <strong>Apps → Diese Website als App installieren</strong>. Sie öffnet sich dann in einem eigenen Fenster.</li>
+        <li>Nach dem ersten Aufruf funktioniert die App auch <strong>ohne Internet</strong>.</li>
+        <li>Für das Firmenlogo auf dem ZUGFeRD-PDF klicken Sie unter „Erstellen“ auf <strong>Logo auswählen</strong>. Das Logo bleibt
+          nur auf diesem Computer.</li>
+        <li>Um die App auszuprobieren, bevor Sie eigene Rechnungen verwenden, klicken Sie auf <strong>Beispielrechnung verwenden</strong>.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="pflichtangaben">
+      <h2 class="eyebrow">Was die Rechnung enthalten muss</h2>
+      <p>Wir rechnen Dienstleistungen ab: Jede Position ist eine Leistung mit ihrem Honorar. Mengen und Einzelpreise sind nicht
+        nötig, die App übermittelt jede Position als Pauschale. Das Umsatzsteuergesetz
+        (<a rel="noreferrer noopener" target="_blank" href="https://www.gesetze-im-internet.de/ustg_1980/__14.html">§ 14 Abs. 4 UStG</a>) verlangt:</p>
+      <table>
+        <thead><tr><th>Pflichtangabe</th><th>Wo die App sie findet</th></tr></thead>
+        <tbody>
+          <tr><td>Name und Anschrift von uns und vom Kunden (Nr. 1)</td><td>Die beiden Adressblöcke oben</td></tr>
+          <tr><td>Unsere USt-IdNr. (Nr. 2), bei Reverse Charge auch die des Kunden (EN-16931-Regel BR-AE-02)</td><td>Die Zeilen „Umsatzsteuer-Identifikationsnummer“</td></tr>
+          <tr><td>Ausstellungsdatum (Nr. 3)</td><td>Das Datum oben, unter „Rechnung“ änderbar</td></tr>
+          <tr><td>Fortlaufende, einmalige Rechnungsnummer (Nr. 4)</td><td>„Rechnungsnummer“</td></tr>
+          <tr><td>Umfang und Art der sonstigen Leistung (Nr. 5)</td><td>Jede Leistungsposition mit ihrem Honorar</td></tr>
+          <tr><td>Zeitpunkt der Leistung (Nr. 6). Der Kalendermonat genügt (§ 31 Abs. 4 UStDV).</td><td>„Leistungszeitraum“</td></tr>
+          <tr><td>Nettoentgelt (Nr. 7)</td><td>Die Positionen, abzüglich früherer Teilrechnungen, zuzüglich Nebenkosten</td></tr>
+          <tr><td>Steuersatz und Steuerbetrag (Nr. 8), bei Reverse Charge der Hinweis „Steuerschuldnerschaft des Leistungsempfängers“
+            (<a rel="noreferrer noopener" target="_blank" href="https://www.gesetze-im-internet.de/ustg_1980/__14a.html">§ 14a Abs. 5 UStG</a>; „Reverse Charge“ wird ebenfalls anerkannt)</td><td>„zzgl. 19 % USt.“ oder der Reverse-Charge-Satz</td></tr>
+        </tbody>
+      </table>
+      <p>Eine Teil- oder Schlussrechnung muss die bereits abgerechneten Entgelte mit der darauf entfallenden Steuer abziehen
+        (<a rel="noreferrer noopener" target="_blank" href="https://www.gesetze-im-internet.de/ustg_1980/__14.html">§ 14 Abs. 5 UStG</a>). Die Zeilen „abzgl.“ der Buchhaltung tun das,
+        und die App übernimmt sie als Abzüge.</p>
+      <p>XRechnung braucht außerdem die Referenz des Kunden (bei öffentlichen Auftraggebern die Leitweg-ID), unsere Rechnungs-E-Mail
+        und die Rechnungs-E-Mail des Kunden. Tragen Sie sie unter „Rechnung“ ein, wenn die Datei sie nicht enthält.</p>
+    </section>
+
+    <section class="card" id="rechnungsarten">
+      <h2 class="eyebrow">Rechnungsarten</h2>
+      <table>
+        <thead><tr><th>Art</th><th>Code</th><th>Nummer und Datum früherer Rechnungen</th></tr></thead>
+        <tbody>
+          <tr><td>Rechnung</td><td>380</td><td>Nein</td></tr>
+          <tr><td>Abschlagsrechnung</td><td>326</td><td>Nein</td></tr>
+          <tr><td>Schlussrechnung</td><td>380</td><td>Empfohlen: jede frühere Teil- oder Abschlagsrechnung</td></tr>
+          <tr><td>Gutschrift / Stornorechnung</td><td>381</td><td>Empfohlen: die Rechnung, die korrigiert oder storniert wird</td></tr>
+          <tr><td>Kumulative Anzahlungsrechnung</td><td>326</td><td>Empfohlen: die früheren Rechnungen</td></tr>
+        </tbody>
+      </table>
+      <p class="muted">Der Code ist der Rechnungstyp in der E-Rechnung. Das empfangende System unterscheidet damit die Arten.
+        Nummern früherer Rechnungen sind weder gesetzlich noch nach EN 16931 Pflicht. Sie helfen dem Kunden bei der Zuordnung,
+        daher fragt die App mit einem gelben Hinweis danach.</p>
+      <p>Die App wählt die Art anhand der Zeilen „Betreff“ in der Excel-Datei:</p>
+      <ul>
+        <li>„Schlussrechnung“ → Schlussrechnung.</li>
+        <li>„Gutschrift“ oder „Storno“ → Gutschrift / Stornorechnung.</li>
+        <li>„Teilrechnung“, „Abschlag“ oder „Anzahlung“ → Abschlagsrechnung. Zieht sie frühere Teilrechnungen ab („abzgl.“), ist sie eine
+          Kumulative Anzahlungsrechnung: Sie zeigt alle bisherigen Leistungen abzüglich des bereits Abgerechneten.</li>
+        <li>Alles andere → Rechnung.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="pruefungen">
+      <h2 class="eyebrow">Prüfungen und ihre Bedeutung</h2>
+      <ul class="issues legend">
+        <li class="error"><div><strong>Rot: muss korrigiert werden.</strong> Die Datei kann erst danach erstellt werden.</div></li>
+        <li class="warning"><div><strong>Gelb: bitte prüfen.</strong> Die Datei kann erstellt werden, aber etwas ist ungewöhnlich.</div></li>
+        <li class="info"><div><strong>Blau: zur Information.</strong> Nichts zu tun.</div></li>
+        <li class="ok-legend"><div><strong>Grün: gefunden.</strong> Erscheint in der Feldliste unter „Rechnung“.</div></li>
+      </ul>
+      <p class="muted">Jede Markierung hat neben der Farbe ein Symbol. Jede Meldung nennt das Feld der E-Rechnung, z. B. <code>BT-1</code>
+        (Rechnungsnummer). Die häufigsten:</p>
+      <table>
+        <thead><tr><th>Meldung</th><th>Was zu tun ist</th></tr></thead>
+        <tbody>
+          <tr><td>Rechnungsnummer / -datum / Namen / Land fehlen</td><td>Das Feld in der Excel-Datei ausfüllen.</td></tr>
+          <tr><td>Das Rechnungsdatum stammt aus der Formel HEUTE()</td><td>Excel setzt dieses Datum bei jedem Speichern. Unter „Rechnung“ prüfen und bei Bedarf ändern.</td></tr>
+          <tr><td>Die Positionstabelle wurde nicht gefunden</td><td>Die Zeile über den Positionen braucht „Leistungsposition“ und „Honorar“ (oder „Betrag“).</td></tr>
+          <tr><td>Die Positionen ergeben … / Der berechnete Gesamtbetrag stimmt nicht mit Excel überein</td><td>Prüfen, ob jede Position, jeder Abzug („abzgl.“) und jede Nebenkostenzeile ihren Betrag in der Spalte „Honorar“ hat. Die App rechnet in ganzen Cent.</td></tr>
+          <tr><td>EN 16931 hat keinen eigenen Typ für kumulative Anzahlungsrechnungen (blau)</td><td>Nichts zu tun. Die App übermittelt sie als Abschlagsrechnung (326) mit den Abzügen als Positionen. Erscheint bei jeder Teilrechnung, die frühere abzieht.</td></tr>
+          <tr><td>Keine frühere Rechnung angegeben</td><td>Empfohlen: Nummer und Datum der früheren Rechnung(en) unter „Frühere Rechnungen“ eintragen.</td></tr>
+          <tr><td>XRechnung braucht eine Käuferreferenz</td><td>Die Referenz des Kunden unter „Rechnung“ eintragen. Bei öffentlichen Auftraggebern ist das die Leitweg-ID.</td></tr>
+          <tr><td>XRechnung braucht unsere Kontaktdaten / elektronische Adresse</td><td>Unsere Rechnungs-E-Mail und die des Kunden unter „Unser Unternehmen“ und „Kunde“ eintragen.</td></tr>
+          <tr><td>Der Regelsteuersatz muss über 0 % liegen</td><td>Den Steuersatz dieser Position prüfen (normalerweise 19 %).</td></tr>
+          <tr><td>Die IBAN ist ungültig</td><td>Die Bankverbindung auf Tippfehler prüfen.</td></tr>
+          <tr><td>Kein Leistungsdatum oder Leistungszeitraum</td><td>Den „Leistungszeitraum“ in der Excel-Datei ergänzen. Der Monat genügt.</td></tr>
+          <tr><td>Der Zahlbetrag ist negativ</td><td>Prüfen, ob dies eine Gutschrift / Stornorechnung sein sollte.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="card" id="formate">
+      <h2 class="eyebrow">XRechnung oder ZUGFeRD</h2>
+      <table>
+        <thead><tr><th></th><th>XRechnung</th><th>ZUGFeRD</th></tr></thead>
+        <tbody>
+          <tr><td>Datei</td><td>Nur XML</td><td>PDF mit eingebetteter XML-Datei (<code>factur-x.xml</code>)</td></tr>
+          <tr><td>Für Menschen lesbar</td><td>Nur mit einem Viewer</td><td>Ja, öffnet sich wie ein normales PDF</td></tr>
+          <tr><td>Maschinell lesbar</td><td>Ja</td><td>Ja, über die eingebettete XML-Datei</td></tr>
+          <tr><td>Typische Verwendung</td><td>Öffentliche Auftraggeber und Kunden, die sie verlangen</td><td>Kunden, die zusätzlich ein lesbares PDF möchten</td></tr>
+        </tbody>
+      </table>
+      <p class="muted">Beide sind E-Rechnungen nach EN 16931. Bei ZUGFeRD gilt die XML-Datei im PDF.</p>
+    </section>
+
+    <section class="card" id="datenschutz">
+      <h2 class="eyebrow">Datenschutz und Updates</h2>
+      <ul>
+        <li>Rechnungen werden <strong>nur auf diesem Computer</strong> gelesen und erstellt. Die App ist technisch daran gehindert, Daten zu versenden.</li>
+        <li>Erstellte Dateien werden dort gespeichert, wo Sie es wählen. Bewahren Sie sie auf wie Ihre Rechnungen heute.</li>
+        <li>Ist eine neue Version verfügbar, erscheint oben in der App ein Hinweis. Klicken Sie auf <strong>Neu laden</strong>, um zu wechseln.
+          Andernfalls startet die neue Version beim nächsten Öffnen der App. Die Versionsnummer steht unten in der App.</li>
+        <li>Für die Offline-Nutzung speichert die App eine Kopie ihrer eigenen Dateien auf diesem Computer. Ihre Rechnungen speichert sie nie.
+          Sie merkt sich nur das Logo, unsere Rechnungs-E-Mail und die Sprache, in diesem Browser auf diesem Computer.</li>
+      </ul>
+    </section>
+    </div>
+
+    <footer class="foot"><a href="../" data-de="Zurück zur App">Back to the app</a></footer>
   </main>
+  <script type="module" src="./help.ts"></script>
 </body>
 </html>

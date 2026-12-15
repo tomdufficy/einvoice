@@ -27,6 +27,13 @@ export interface Workbook {
   date1904: boolean;
 }
 
+/** An error the user can act on, in English and German. */
+export class ReadError extends Error {
+  constructor(message: string, readonly de: string) {
+    super(message);
+  }
+}
+
 const MAX_BYTES = 20_000_000;
 /** Limit on the unpacked size, so a crafted file cannot freeze the browser. */
 const MAX_UNPACKED = 100_000_000;
@@ -61,10 +68,11 @@ function headerFooterText(s: string): string[] {
 }
 
 export function readXlsx(bytes: Uint8Array): Workbook {
-  if (bytes.length > MAX_BYTES) throw new Error("The file is larger than 20 MB.");
+  if (bytes.length > MAX_BYTES) throw new ReadError("The file is larger than 20 MB.", "Die Datei ist größer als 20 MB.");
   // Password-protected workbooks and old .xls files are not zip files but OLE containers (D0 CF 11 E0).
   if (bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0)
-    throw new Error("The file is password-protected or an old .xls file. Save it in Excel as \"Excel Workbook (.xlsx)\" without a password.");
+    throw new ReadError("The file is password-protected or an old .xls file. Save it in Excel as \"Excel Workbook (.xlsx)\" without a password.",
+      "Die Datei ist passwortgeschützt oder eine alte .xls-Datei. Bitte in Excel ohne Passwort als „Excel-Arbeitsmappe (.xlsx)“ speichern.");
   let files: Record<string, Uint8Array>;
   let unpacked = 0;
   try {
@@ -77,12 +85,12 @@ export function readXlsx(bytes: Uint8Array): Workbook {
       },
     });
   } catch (e) {
-    if (e instanceof Error && e.message === "too large") throw new Error("The workbook is too large to read (over 100 MB unpacked).");
-    throw new Error("This is not an .xlsx file. Save it in Excel as \"Excel Workbook (.xlsx)\".");
+    if (e instanceof Error && e.message === "too large") throw new ReadError("The workbook is too large to read (over 100 MB unpacked).", "Die Arbeitsmappe ist zu groß (über 100 MB entpackt).");
+    throw notXlsx();
   }
   const text = (path: string) => (files[path] ? strFromU8(files[path]!) : undefined);
   const workbook = text("xl/workbook.xml");
-  if (!workbook) throw new Error("This is not an .xlsx file. Save it in Excel as \"Excel Workbook (.xlsx)\".");
+  if (!workbook) throw notXlsx();
 
   const rels = new Map(
     [...(text("xl/_rels/workbook.xml.rels") ?? "").matchAll(/<Relationship\b([^>]*)\/?>/g)].map((m) => {
@@ -124,9 +132,12 @@ export function readXlsx(bytes: Uint8Array): Workbook {
       .flatMap((h) => headerFooterText(unescapeXml(h[1]!)));
     sheets.push({ name: a.name ?? "", cells, at: (r, c) => index.get(`${r}:${c}`), headerFooter });
   }
-  if (sheets.length === 0) throw new Error("The workbook has no sheets.");
+  if (sheets.length === 0) throw new ReadError("The workbook has no sheets.", "Die Arbeitsmappe hat keine Tabellenblätter.");
   return { sheets, date1904: /<workbookPr\b[^>]*\bdate1904="(?:1|true)"/.test(workbook) };
 }
+
+const notXlsx = () => new ReadError("This is not an .xlsx file. Save it in Excel as \"Excel Workbook (.xlsx)\".",
+  "Dies ist keine .xlsx-Datei. Bitte in Excel als „Excel-Arbeitsmappe (.xlsx)“ speichern.");
 
 /** Excel date serial → YYYY-MM-DD. `date1904` for workbooks saved with Mac Excel's 1904 date system. */
 export function excelDate(serial: number, date1904 = false): string {

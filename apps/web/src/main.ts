@@ -1,6 +1,7 @@
 import { hasBlockingIssues, sampleInvoice, toXRechnungUbl, toZugferdCii, validate, type Invoice, type Issue } from "@einvoice/core";
-import { readInvoiceXlsx, type Deduction } from "@einvoice/excel";
-import { rememberedSellerEmail, rememberSellerEmail, renderFields } from "./fields";
+import { readInvoiceXlsx, ReadError, type Deduction } from "@einvoice/excel";
+import { setupLangSwitch, t } from "./i18n";
+import { rememberedSellerEmail, rememberSellerEmail, renderFields, type FieldContext } from "./fields";
 import { setupInstallButton, setupUpdates } from "./pwa";
 import { loadLogo, setupLogoPicker } from "./logo";
 import fontRegularUrl from "@einvoice/pdf/assets/Inter_400Regular.ttf?url";
@@ -21,6 +22,7 @@ $("version").textContent = __APP_VERSION__;
 let current: Invoice | undefined;
 let readIssues: Issue[] = [];
 let refreshFields = () => {};
+let fieldContext: FieldContext | undefined;
 
 /** Shows an invoice (from Excel or the sample) with its field list, then runs the checks. */
 function load(inv: Invoice, read: { issues?: Issue[]; deductions?: Deduction[]; paymentTermDays?: number } = {}) {
@@ -30,12 +32,13 @@ function load(inv: Invoice, read: { issues?: Issue[]; deductions?: Deduction[]; 
   }
   current = inv;
   readIssues = read.issues ?? [];
-  refreshFields = renderFields($("fields"), {
+  fieldContext = {
     inv,
     deductions: read.deductions ?? [],
     ...(read.paymentTermDays !== undefined ? { paymentTermDays: read.paymentTermDays } : {}),
     changed: update,
-  });
+  };
+  refreshFields = renderFields($("fields"), fieldContext);
   $("summary").hidden = false;
   update();
 }
@@ -46,8 +49,9 @@ function update() {
   refreshFields();
   const xr = validate(current, "xrechnung");
   const zf = validate(current, "zugferd");
-  const all = dedupe([...readIssues, ...zf, ...xr.map((i) => ({ ...i, message: i.message.startsWith("XRechnung") ? i.message : `XRechnung: ${i.message}` }))]);
-  $("issues").replaceChildren(...(all.length ? all.map(issueItem) : [el("li", "No issues found.")]));
+  const forXr = (s: string) => (s.startsWith("XRechnung") ? s : `XRechnung: ${s}`);
+  const all = dedupe([...readIssues, ...zf, ...xr.map((i) => ({ ...i, message: forXr(i.message), ...(i.de ? { de: forXr(i.de) } : {}) }))]);
+  $("issues").replaceChildren(...(all.length ? all.map(issueItem) : [el("li", t("No issues found.", "Keine Auffälligkeiten."))]));
   $("checks").hidden = false;
 
   const xrBlocked = hasBlockingIssues([...readIssues, ...xr]);
@@ -56,9 +60,9 @@ function update() {
   ($("btn-zf") as HTMLButtonElement).disabled = zfBlocked;
   const status = $("status");
   status.className = `status ${zfBlocked ? "bad" : "ok"}`;
-  status.textContent = zfBlocked ? "Fill in or fix the red items before generating."
-    : xrBlocked ? "ZUGFeRD is ready. XRechnung needs the red items filled in."
-    : "Ready. All required fields are present.";
+  status.textContent = zfBlocked ? t("Fill in or fix the red items before generating.", "Bitte vor dem Erstellen die roten Punkte ausfüllen oder korrigieren.")
+    : xrBlocked ? t("ZUGFeRD is ready. XRechnung needs the red items filled in.", "ZUGFeRD ist bereit. Für XRechnung bitte die roten Punkte ausfüllen.")
+    : t("Ready. All required fields are present.", "Bereit. Alle Pflichtangaben sind vorhanden.");
 }
 
 function dedupe(issues: Issue[]) {
@@ -74,7 +78,7 @@ function dedupe(issues: Issue[]) {
 function issueItem(i: Issue) {
   const li = el("li", "");
   li.className = i.severity;
-  const body = el("div", i.message);
+  const body = el("div", t(i.message, i.de ?? i.message));
   body.append(el("small", [i.field, i.rule].filter(Boolean).join(" · ")));
   li.append(body);
   return li;
@@ -103,7 +107,7 @@ $("btn-xr").addEventListener("click", () => {
   rememberSellerEmail(current.seller.email);
   download(toXRechnungUbl(current), `XRechnung_${current.number}.xml`, "application/xml");
   $("status").className = "status ok";
-  $("status").textContent = `Saved XRechnung_${current.number}.xml`;
+  $("status").textContent = t("Saved ", "Gespeichert: ") + `XRechnung_${current.number}.xml`;
 });
 const bytes = async (url: string) => new Uint8Array(await (await fetch(url)).arrayBuffer());
 
@@ -113,7 +117,7 @@ $("btn-zf").addEventListener("click", async () => {
   rememberSellerEmail(inv.seller.email);
   const status = $("status");
   status.className = "status";
-  status.textContent = "Creating PDF…";
+  status.textContent = t("Creating PDF…", "PDF wird erstellt …");
   try {
     const { buildZugferdPdf } = await import("@einvoice/pdf");
     const logo = loadLogo();
@@ -125,14 +129,19 @@ $("btn-zf").addEventListener("click", async () => {
     });
     download(pdf, `ZUGFeRD_${inv.number}.pdf`, "application/pdf");
     status.className = "status ok";
-    status.textContent = `Saved ZUGFeRD_${inv.number}.pdf`;
+    status.textContent = t("Saved ", "Gespeichert: ") + `ZUGFeRD_${inv.number}.pdf`;
   } catch (e) {
     status.className = "status bad";
-    status.textContent = `Couldn't create the PDF: ${e instanceof Error ? e.message : String(e)}`;
+    status.textContent = t("Couldn't create the PDF: ", "Das PDF konnte nicht erstellt werden: ") + (e instanceof Error ? e.message : String(e));
   }
 });
 
-setupLogoPicker();
+const refreshLogo = setupLogoPicker();
+setupLangSwitch($("lang") as HTMLButtonElement, () => {
+  refreshLogo();
+  if (fieldContext) refreshFields = renderFields($("fields"), fieldContext);
+  update();
+});
 
 const drop = $("drop");
 // Keyboard: Enter or Space on the drop zone opens the file picker.
@@ -150,7 +159,8 @@ const onFile = async (f: File | undefined) => {
     $("summary").hidden = $("checks").hidden = true;
     ($("btn-xr") as HTMLButtonElement).disabled = ($("btn-zf") as HTMLButtonElement).disabled = true;
     status.className = "status bad";
-    status.textContent = `Couldn't read ${f.name}: ${e instanceof Error ? e.message : String(e)}`;
+    const reason = e instanceof ReadError ? t(e.message, e.de) : e instanceof Error ? e.message : String(e);
+    status.textContent = t(`Couldn't read ${f.name}: `, `${f.name} konnte nicht gelesen werden: `) + reason;
   }
 };
 ($("file") as HTMLInputElement).addEventListener("change", (e) => {

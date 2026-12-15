@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Local-only: the page may not send data anywhere except its own origin. Keep this strict. -->
   <meta http-equiv="Content-Security-Policy"
@@ -17,55 +16,58 @@
 <body>
   <main class="app">
     <div class="update" id="update" role="status" hidden>
-      <span>A new version is available.</span>
-      <button class="primary small" id="reload" type="button">Reload</button>
+      <span data-de="Eine neue Version ist verfügbar.">A new version is available.</span>
+      <button class="primary small" id="reload" type="button" data-de="Neu laden">Reload</button>
     </div>
 
     <header class="top">
       <div class="title-row">
         <h1>E-Invoice</h1>
-        <button class="secondary small" id="install" type="button" hidden>Install app</button>
+        <div class="title-actions">
+          <button class="link" id="lang" type="button"></button>
+          <button class="secondary small" id="install" type="button" hidden data-de="App installieren">Install app</button>
+        </div>
       </div>
-      <p class="sub">Excel → EN 16931 · runs entirely on this computer · <a href="./help/">Help</a></p>
+      <p class="sub"><span data-de="Excel → EN 16931 · läuft vollständig auf diesem Computer ·">Excel → EN 16931 · runs entirely on this computer ·</span> <a href="./help/" data-de="Hilfe">Help</a></p>
     </header>
 
     <section class="card">
-      <h2 class="eyebrow">Input</h2>
-      <label class="drop" id="drop" tabindex="0" role="button" aria-label="Choose an Excel invoice file (.xlsx)">
+      <h2 class="eyebrow" data-de="Eingabe">Input</h2>
+      <label class="drop" id="drop" tabindex="0" role="button" aria-label="Choose an Excel invoice file (.xlsx)" data-de-label="Excel-Rechnungsdatei (.xlsx) auswählen">
         <input type="file" id="file" accept=".xlsx" hidden>
-        <span class="drop-title">Drop an invoice workbook</span>
-        <span class="drop-hint">or click to choose a .xlsx file. Nothing is uploaded.</span>
+        <span class="drop-title" data-de="Rechnungsdatei hierher ziehen">Drop an invoice workbook</span>
+        <span class="drop-hint" data-de="oder klicken, um eine .xlsx-Datei auszuwählen. Es wird nichts hochgeladen.">or click to choose a .xlsx file. Nothing is uploaded.</span>
       </label>
-      <button class="link" id="sample" type="button">Use the sample invoice</button>
+      <button class="link" id="sample" type="button" data-de="Beispielrechnung verwenden">Use the sample invoice</button>
     </section>
 
     <section class="card" id="summary" hidden>
-      <h2 class="eyebrow">Invoice</h2>
-      <p class="muted small">What the app found. Check the values, and fill in anything marked red.</p>
+      <h2 class="eyebrow" data-de="Rechnung">Invoice</h2>
+      <p class="muted small" data-de="Was die App gefunden hat. Bitte die Werte prüfen und alles rot Markierte ausfüllen.">What the app found. Check the values, and fill in anything marked red.</p>
       <div class="fields" id="fields"></div>
     </section>
 
     <section class="card" id="checks" hidden>
-      <h2 class="eyebrow">Checks</h2>
+      <h2 class="eyebrow" data-de="Prüfungen">Checks</h2>
       <ul class="issues" id="issues"></ul>
     </section>
 
     <section class="card">
-      <h2 class="eyebrow">Generate</h2>
-      <p class="muted">The same EN 16931 data, as XRechnung UBL or as a ZUGFeRD PDF with the XML embedded as factur-x.xml.</p>
+      <h2 class="eyebrow" data-de="Erstellen">Generate</h2>
+      <p class="muted" data-de="Dieselben EN-16931-Daten, als XRechnung (UBL) oder als ZUGFeRD-PDF mit eingebetteter XML-Datei factur-x.xml.">The same EN 16931 data, as XRechnung UBL or as a ZUGFeRD PDF with the XML embedded as factur-x.xml.</p>
       <button class="primary" id="btn-xr" type="button" disabled>XRechnung XML</button>
       <button class="secondary" id="btn-zf" type="button" disabled>ZUGFeRD PDF</button>
       <div class="logo-row">
-        <span class="muted">Logo on the PDF</span>
+        <span class="muted" data-de="Logo auf dem PDF">Logo on the PDF</span>
         <img id="logo-preview" alt="" hidden>
         <button class="link" id="logo-choose" type="button">Choose logo</button>
-        <button class="link" id="logo-remove" type="button" hidden>Remove</button>
+        <button class="link" id="logo-remove" type="button" hidden data-de="Entfernen">Remove</button>
         <input type="file" id="logo-file" accept="image/png,image/jpeg" hidden>
       </div>
       <p class="status" id="status"></p>
     </section>
 
-    <footer class="foot">Version <span id="version"></span> · no data leaves this device · <a href="./help/">Help</a></footer>
+    <footer class="foot">Version <span id="version"></span> · <span data-de="keine Daten verlassen dieses Gerät">no data leaves this device</span> · <a href="./help/" data-de="Hilfe">Help</a></footer>
   </main>
   <script type="module" src="./src/main.ts"></script>
 </body>

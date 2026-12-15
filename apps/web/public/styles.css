@@ -45,6 +45,7 @@ button:disabled { opacity: 0.4; cursor: not-allowed; }
 .issues .error, .field[data-sev="error"] { --sev: var(--err); --sev-fill: var(--err-fill); --sev-ink: var(--err-ink); --glyph: "\00D7"; }
 .issues .warning, .field[data-sev="warning"] { --sev: var(--warn); --sev-fill: var(--warn-fill); --sev-ink: var(--warn-ink); --sev-edge: var(--warn); --glyph: "!"; }
 .issues .info { --sev: var(--info); --sev-fill: var(--info-fill); --sev-ink: var(--info-ink); --glyph: "i"; }
+.issues .ok-legend { --sev: var(--ok); --sev-fill: var(--ok-fill); --sev-ink: var(--ok-ink); --glyph: "\2713"; }
 .field[data-sev="ok"] { --sev: var(--ok); --sev-fill: var(--ok-fill); --sev-ink: var(--ok-ink); --glyph: "\2713"; }
 .field[data-sev="none"] { --sev: var(--muted); --sev-fill: var(--none-fill); --sev-ink: var(--none-ink); --glyph: "\2013"; }
 .issues small { color: var(--muted); display: block; }
@@ -71,6 +72,8 @@ section[id] { scroll-margin-top: 16px; }
 
 /* Install button and update message */
 .title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.title-actions { display: flex; align-items: center; gap: 12px; }
+.help .top .title-row { margin-bottom: 4px; }
 button.small { padding: 6px 14px; font-size: 14px; }
 .update { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--card);
   border: 1px solid var(--line); border-radius: 14px; padding: 10px 10px 10px 16px; font-size: 14px; }

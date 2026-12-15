@@ -37,7 +37,8 @@ function rowsOf(sheet: Sheet) {
 
 export function readFinanceWorkbook(wb: Workbook): ReadResult {
   const issues: Issue[] = [];
-  const issue = (severity: Issue["severity"], rule: string, field: string, message: string) => issues.push({ severity, rule, field, message });
+  const issue = (severity: Issue["severity"], rule: string, field: string, message: string, de: string) => issues.push({ severity, rule, field, message, de });
+  const deNum = (n: number) => new Intl.NumberFormat("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
   const sheet = wb.sheets.find((s) => /^rechnung/i.test(s.name)) ?? wb.sheets[0]!;
   const rows = rowsOf(sheet);
   const find = (re: RegExp) => sheet.cells.find((c) => re.test(str(c)));
@@ -69,7 +70,8 @@ export function readFinanceWorkbook(wb: Workbook): ReadResult {
     if (today) {
       issueDate = excelDate(today.value as number, wb.date1904);
       issue("info", "EXCEL-DATE", "BT-2",
-        `The invoice date comes from the TODAY() formula in cell ${today.ref}: ${issueDate.split("-").reverse().join(".")}, the day the file was last saved in Excel. Check that this is the right date.`);
+        `The invoice date comes from the TODAY() formula in cell ${today.ref}: ${issueDate.split("-").reverse().join(".")}, the day the file was last saved in Excel. Check that this is the right date.`,
+        `Das Rechnungsdatum stammt aus der Formel HEUTE() in Zelle ${today.ref}: ${issueDate.split("-").reverse().join(".")}, der Tag, an dem die Datei zuletzt in Excel gespeichert wurde. Bitte prüfen, ob das Datum stimmt.`);
     }
   }
 
@@ -133,7 +135,8 @@ export function readFinanceWorkbook(wb: Workbook): ReadResult {
   const counts = { positions: 0, deductions: 0, surcharges: 0 };
 
   if (!header || !amountHeader) {
-    issue("error", "EXCEL-LINES", "BG-25", 'Could not find the line table. Its header row needs "Leistungsposition" and "Honorar" (or "Betrag").');
+    issue("error", "EXCEL-LINES", "BG-25", 'Could not find the line table. Its header row needs "Leistungsposition" and "Honorar" (or "Betrag").',
+      "Die Positionstabelle wurde nicht gefunden. Ihre Kopfzeile braucht „Leistungsposition“ und „Honorar“ (oder „Betrag“).");
   } else {
     const amountCol = amountHeader.col;
     const labelOf = (row: number) => (rows.get(row) ?? []).find((c) => c.col < amountCol && typeof c.value === "string");
@@ -178,7 +181,8 @@ export function readFinanceWorkbook(wb: Workbook): ReadResult {
     const positionsCheck = firstSubtotal ? num(firstSubtotal) : undefined;
     const sumCents = () => lines.reduce((s, l) => s + l.quantity * l.unitPrice, 0);
     if (positionsCheck !== undefined && toCents(positionsCheck) !== sumCents())
-      issue("warning", "EXCEL-SUBTOTAL", "BG-25", `The positions add up to ${(sumCents() / 100).toFixed(2)}, but the Excel subtotal in ${firstSubtotal!.ref} is ${positionsCheck.toFixed(2)}.`);
+      issue("warning", "EXCEL-SUBTOTAL", "BG-25", `The positions add up to ${(sumCents() / 100).toFixed(2)}, but the Excel subtotal in ${firstSubtotal!.ref} is ${positionsCheck.toFixed(2)}.`,
+        `Die Positionen ergeben ${deNum(sumCents() / 100)}, die Zwischensumme in Excel (${firstSubtotal!.ref}) ist ${deNum(positionsCheck)}.`);
 
     // 2. After the subtotal: deductions of earlier invoices ("abzgl. …"), surcharges, then the total
     let deducting = false;
@@ -212,9 +216,11 @@ export function readFinanceWorkbook(wb: Workbook): ReadResult {
       if (/^(?:Gesamtbetrag|Rechnungsbetrag|Bruttobetrag|Gesamt brutto|Endbetrag)/i.test(t)) gross = amountOf(g);
     }
     if (net !== undefined && toCents(net) !== sumCents())
-      issue("warning", "EXCEL-TOTAL", "BT-109", `The lines add up to ${(sumCents() / 100).toFixed(2)}, but the Excel total is ${net.toFixed(2)}.`);
+      issue("warning", "EXCEL-TOTAL", "BT-109", `The lines add up to ${(sumCents() / 100).toFixed(2)}, but the Excel total is ${net.toFixed(2)}.`,
+        `Die Positionen ergeben ${deNum(sumCents() / 100)}, die Summe in Excel ist ${deNum(net)}.`);
     issue("info", "EXCEL-READ", "BG-25",
-      `Read ${counts.positions} position(s)${counts.deductions ? `, ${counts.deductions} deduction(s) of earlier invoices` : ""}${counts.surcharges ? `, ${counts.surcharges} surcharge(s)` : ""} from sheet "${sheet.name}".`);
+      `Read ${counts.positions} position(s)${counts.deductions ? `, ${counts.deductions} deduction(s) of earlier invoices` : ""}${counts.surcharges ? `, ${counts.surcharges} surcharge(s)` : ""} from sheet "${sheet.name}".`,
+      `Aus dem Blatt „${sheet.name}“ gelesen: ${counts.positions} ${counts.positions === 1 ? "Position" : "Positionen"}${counts.deductions ? `, ${counts.deductions} ${counts.deductions === 1 ? "Abzug" : "Abzüge"} früherer Rechnungen` : ""}${counts.surcharges ? `, ${counts.surcharges} ${counts.surcharges === 1 ? "Zuschlag" : "Zuschläge"}` : ""}.`);
   }
 
   // Kind
@@ -232,7 +238,8 @@ export function readFinanceWorkbook(wb: Workbook): ReadResult {
     if (net !== undefined) net = -net;
     if (gross !== undefined) gross = -gross;
     issue("info", "EXCEL-CREDIT-SIGN", "BT-3",
-      "The file shows this Gutschrift / Stornorechnung with negative amounts. It is sent as a credit note (type 381), which states the amounts as positive.");
+      "The file shows this Gutschrift / Stornorechnung with negative amounts. It is sent as a credit note (type 381), which states the amounts as positive.",
+      "Die Datei zeigt diese Gutschrift / Stornorechnung mit negativen Beträgen. Sie wird als Gutschrift (Typ 381) übermittelt, die die Beträge positiv angibt.");
   }
 
   // Payment

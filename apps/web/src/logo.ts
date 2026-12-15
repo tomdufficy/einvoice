@@ -2,6 +2,8 @@
  * The company logo for the PDF. Chosen once per PC and kept only in this browser (localStorage).
  * It is never uploaded and never part of the repo.
  */
+import { t } from "./i18n";
+
 const KEY = "einvoice.logo";
 const MAX_BYTES = 500_000;
 
@@ -16,7 +18,8 @@ export function loadLogo(): { bytes: Uint8Array; type: "png" | "jpg" } | undefin
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
-export function setupLogoPicker(): void {
+/** Sets up the logo buttons. Returns a function that redraws them (after a language change). */
+export function setupLogoPicker(): () => void {
   const preview = $<HTMLImageElement>("logo-preview");
   const choose = $<HTMLButtonElement>("logo-choose");
   const remove = $<HTMLButtonElement>("logo-remove");
@@ -27,7 +30,7 @@ export function setupLogoPicker(): void {
     const raw = localStorage.getItem(KEY);
     const s = raw ? (JSON.parse(raw) as Stored) : undefined;
     preview.hidden = remove.hidden = !s;
-    choose.textContent = s ? "Change" : "Choose logo";
+    choose.textContent = s ? t("Change", "Ändern") : t("Choose logo", "Logo auswählen");
     if (s) preview.src = `data:image/${s.type === "png" ? "png" : "jpeg"};base64,${s.data}`;
   };
 
@@ -41,8 +44,8 @@ export function setupLogoPicker(): void {
     file.value = "";
     if (!f) return;
     const type = f.type === "image/png" ? "png" : f.type === "image/jpeg" ? "jpg" : undefined;
-    if (!type) { status.className = "status bad"; status.textContent = "The logo must be a PNG or JPEG image."; return; }
-    if (f.size > MAX_BYTES) { status.className = "status bad"; status.textContent = "The logo must be smaller than 500 KB."; return; }
+    if (!type) { status.className = "status bad"; status.textContent = t("The logo must be a PNG or JPEG image.", "Das Logo muss ein PNG- oder JPEG-Bild sein."); return; }
+    if (f.size > MAX_BYTES) { status.className = "status bad"; status.textContent = t("The logo must be smaller than 500 KB.", "Das Logo muss kleiner als 500 KB sein."); return; }
     const buf = new Uint8Array(await f.arrayBuffer());
     let bin = "";
     for (const b of buf) bin += String.fromCharCode(b);
@@ -50,4 +53,5 @@ export function setupLogoPicker(): void {
     show();
   });
   show();
+  return show;
 }
