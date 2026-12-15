@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
@@ -59,7 +60,7 @@
     <section class="card" id="contents">
       <h2 class="eyebrow">What the invoice must show</h2>
       <p>We bill for services, so every position is a service with its fee. No quantities or unit prices are needed:
-        the app sends each position as one lump sum. German VAT law (<a href="https://www.gesetze-im-internet.de/ustg_1980/__14.html">§ 14 Abs. 4 UStG</a>) requires:</p>
+        the app sends each position as one lump sum. German VAT law (<a rel="noreferrer noopener" target="_blank" href="https://www.gesetze-im-internet.de/ustg_1980/__14.html">§ 14 Abs. 4 UStG</a>) requires:</p>
       <table>
         <thead><tr><th>Requirement</th><th>Where the app finds it</th></tr></thead>
         <tbody>
@@ -70,11 +71,11 @@
           <tr><td>Type and scope of the service, "Umfang und Art der sonstigen Leistung" (Nr. 5)</td><td>Each Leistungsposition with its Honorar</td></tr>
           <tr><td>When the service was performed (Nr. 6). The calendar month is enough (§ 31 Abs. 4 UStDV).</td><td>"Leistungszeitraum"</td></tr>
           <tr><td>Net fee (Nr. 7)</td><td>The positions, minus earlier Teilrechnungen, plus Nebenkosten</td></tr>
-          <tr><td>VAT rate and amount (Nr. 8), or for reverse charge the note "Steuerschuldnerschaft des Leistungsempfängers" (<a href="https://www.gesetze-im-internet.de/ustg_1980/__14a.html">§ 14a Abs. 5 UStG</a>; "Reverse Charge" is also accepted)</td><td>"zzgl. 19 % USt.", or the reverse-charge sentence</td></tr>
+          <tr><td>VAT rate and amount (Nr. 8), or for reverse charge the note "Steuerschuldnerschaft des Leistungsempfängers" (<a rel="noreferrer noopener" target="_blank" href="https://www.gesetze-im-internet.de/ustg_1980/__14a.html">§ 14a Abs. 5 UStG</a>; "Reverse Charge" is also accepted)</td><td>"zzgl. 19 % USt.", or the reverse-charge sentence</td></tr>
         </tbody>
       </table>
       <p>A Teilrechnung or Schlussrechnung must deduct the fees already invoiced, with the VAT on them
-        (<a href="https://www.gesetze-im-internet.de/ustg_1980/__14.html">§ 14 Abs. 5 UStG</a>). Finance's "abzgl." rows do this, and the app keeps them as deductions.</p>
+        (<a rel="noreferrer noopener" target="_blank" href="https://www.gesetze-im-internet.de/ustg_1980/__14.html">§ 14 Abs. 5 UStG</a>). Finance's "abzgl." rows do this, and the app keeps them as deductions.</p>
       <p>XRechnung also needs the customer's reference (their Leitweg-ID for public-sector customers), our invoice email
         and the customer's invoice email. Type them under Invoice if the file doesn't have them.</p>
     </section>
@@ -119,7 +120,7 @@
           <tr><td>The invoice date comes from the TODAY() formula</td><td>Excel sets this date whenever the file is saved. Check it under Invoice and change it if needed.</td></tr>
           <tr><td>Could not find the line table</td><td>The row above the positions needs "Leistungsposition" and "Honorar" (or "Betrag").</td></tr>
           <tr><td>The lines add up to … but the Excel total is … / Calculated total does not match the Excel total</td><td>Check that every position, deduction ("abzgl.") and Nebenkosten row has its amount in the Honorar column. The app adds up in whole cents.</td></tr>
-          <tr><td>Cumulative advance invoices are a known gap in EN 16931</td><td>Nothing to fix. EN 16931 has no own type for this, so the app sends it as an Abschlagsrechnung (326) with the deductions as lines. Expected on every Teilrechnung that deducts earlier ones.</td></tr>
+          <tr><td>EN 16931 has no own type for cumulative advance invoices (blue)</td><td>Nothing to fix. The app sends it as an Abschlagsrechnung (326) with the deductions as lines. Shown on every Teilrechnung that deducts earlier ones.</td></tr>
           <tr><td>No earlier invoice is referenced</td><td>Recommended: type the number and date of the earlier invoice(s) under Earlier invoices.</td></tr>
           <tr><td>XRechnung needs a buyer reference</td><td>Type the customer's reference under Invoice. For public-sector customers this is their Leitweg-ID.</td></tr>
           <tr><td>XRechnung needs a seller contact / electronic address</td><td>Type our invoice email and the customer's under Our company and Customer.</td></tr>

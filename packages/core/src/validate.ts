@@ -61,7 +61,7 @@ export function validate(inv: Invoice, target: Target): Issue[] {
   if (kind.expectsPrecedingInvoice && inv.precedingInvoices.length === 0)
     warn("REF-MISSING", "BG-3", `No earlier invoice is referenced. Adding the number and date of the earlier invoice(s) helps the customer match this ${kind.labelEn.toLowerCase()}.`);
   if (inv.kind === "cumulativePartial")
-    warn("CUMULATIVE", undefined, "Cumulative advance invoices are a known gap in EN 16931.");
+    info("CUMULATIVE", "EN 16931 has no own type for cumulative advance invoices, so this is sent as an advance invoice (326) with the deductions as lines.");
 
   // XRechnung-specific (German CIUS)
   if (target === "xrechnung") {

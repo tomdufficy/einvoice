@@ -10,6 +10,12 @@ import iccUrl from "@einvoice/pdf/assets/sRGB_IEC61966_2_1.icc?url";
 declare const __APP_VERSION__: string;
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
+// The app must not run inside another site's frame (clickjacking). GitHub Pages cannot send a frame-ancestors header.
+if (window.top !== window.self) {
+  document.body.replaceChildren();
+  throw new Error("E-Invoice cannot run inside a frame.");
+}
+
 $("version").textContent = __APP_VERSION__;
 
 let current: Invoice | undefined;
@@ -40,7 +46,7 @@ function update() {
   refreshFields();
   const xr = validate(current, "xrechnung");
   const zf = validate(current, "zugferd");
-  const all = dedupe([...readIssues, ...zf, ...xr.map((i) => ({ ...i, message: `XRechnung: ${i.message}` }))]);
+  const all = dedupe([...readIssues, ...zf, ...xr.map((i) => ({ ...i, message: i.message.startsWith("XRechnung") ? i.message : `XRechnung: ${i.message}` }))]);
   $("issues").replaceChildren(...(all.length ? all.map(issueItem) : [el("li", "No issues found.")]));
   $("checks").hidden = false;
 
@@ -129,6 +135,10 @@ $("btn-zf").addEventListener("click", async () => {
 setupLogoPicker();
 
 const drop = $("drop");
+// Keyboard: Enter or Space on the drop zone opens the file picker.
+drop.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); ($("file") as HTMLInputElement).click(); }
+});
 const onFile = async (f: File | undefined) => {
   if (!f) return;
   const status = $("status");

@@ -63,11 +63,11 @@ export function readFinanceWorkbook(wb: Workbook): ReadResult {
   const number = labelled(/^Rechnungs-?(?:nummer|nr\.?)/i) ?? "";
   let issueDate = "";
   const dateLabel = labelled(/^(?:Rechnungs)?datum\b/i);
-  if (dateLabel) issueDate = deDate(dateLabel) ?? (Number.isFinite(Number(dateLabel)) ? excelDate(Number(dateLabel)) : "");
+  if (dateLabel) issueDate = deDate(dateLabel) ?? (Number.isFinite(Number(dateLabel)) ? excelDate(Number(dateLabel), wb.date1904) : "");
   if (!issueDate) {
     const today = sheet.cells.find((c) => /^\s*TODAY\(\)\s*$/i.test(c.formula ?? "") && typeof c.value === "number");
     if (today) {
-      issueDate = excelDate(today.value as number);
+      issueDate = excelDate(today.value as number, wb.date1904);
       issue("info", "EXCEL-DATE", "BT-2",
         `The invoice date comes from the TODAY() formula in cell ${today.ref}: ${issueDate.split("-").reverse().join(".")}, the day the file was last saved in Excel. Check that this is the right date.`);
     }
@@ -224,6 +224,17 @@ export function readFinanceWorkbook(wb: Workbook): ReadResult {
     : /teilrechnung|abschlag|anzahlung/i.test(kindText) ? (counts.deductions ? "cumulativePartial" : "partial")
     : counts.deductions ? "final" : "invoice";
 
+  // A credit note (type 381) states its amounts as positive. If the file shows a Gutschrift/Storno with negative
+  // amounts, flip the signs so the customer's system does not read it as a double negative.
+  const lineSum = lines.reduce((sum, l) => sum + l.quantity * l.unitPrice, 0);
+  if (kind === "creditOrCancellation" && lineSum < 0) {
+    for (const l of lines) l.quantity = -l.quantity;
+    if (net !== undefined) net = -net;
+    if (gross !== undefined) gross = -gross;
+    issue("info", "EXCEL-CREDIT-SIGN", "BT-3",
+      "The file shows this Gutschrift / Stornorechnung with negative amounts. It is sent as a credit note (type 381), which states the amounts as positive.");
+  }
+
   // Payment
   const iban = labelled(/^IBAN\b/i)?.replace(/\s+/g, "").toUpperCase() ?? "";
   const bic = labelled(/^(?:SWIFT|BIC)\b[\w\s-]*?(?=:|$)/i)?.replace(/\s+/g, "");
@@ -286,7 +297,7 @@ function party(lines: string[]): Party {
 function period(s: string | undefined): { from: string; to: string } | undefined {
   if (!s) return undefined;
   const days = [...s.matchAll(/\d{1,2}\.\d{1,2}\.\d{4}/g)].map((m) => deDate(m[0])!);
-  if (days.length === 2) return { from: days[0]!, to: days[1]! };
+  if (days.length >= 1) return { from: days[0]!, to: days[days.length - 1]! };
   const months = [...s.matchAll(/(\d{1,2})\s*\/\s*(\d{4})/g)].map((m) => [Number(m[2]), Number(m[1])] as const);
   if (months.length >= 1) {
     const [fy, fm] = months[0]!;

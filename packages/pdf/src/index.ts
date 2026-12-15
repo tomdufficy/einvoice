@@ -167,15 +167,26 @@ function xmpMetadata(title: string, author: string, producer: string, now: Date)
 
 interface Ctx { doc: PDFDocument; page: PDFPage; y: number; regular: PDFFont; bold: PDFFont; inv: Invoice }
 
+/**
+ * Text the font can draw. PDF/A forbids drawing glyphs the font lacks, so characters outside the font (emoji, other
+ * scripts) become "?", and control characters become spaces.
+ */
+const charsets = new WeakMap<PDFFont, Set<number>>();
+function printable(font: PDFFont, s: string): string {
+  let set = charsets.get(font);
+  if (!set) charsets.set(font, (set = new Set(font.getCharacterSet())));
+  return [...s.replace(/[\u0000-\u001F\u007F-\u009F]/g, " ")].map((ch) => (set!.has(ch.codePointAt(0)!) ? ch : "?")).join("");
+}
 function text(c: Ctx, s: string, x: number, y: number, size = 9, font = c.regular, color = INK) {
-  c.page.drawText(s, { x, y, size, font, color });
+  c.page.drawText(printable(font, s), { x, y, size, font, color });
 }
 function textRight(c: Ctx, s: string, right: number, y: number, size = 9, font = c.regular, color = INK) {
-  text(c, s, right - font.widthOfTextAtSize(s, size), y, size, font, color);
+  const p = printable(font, s);
+  text(c, p, right - font.widthOfTextAtSize(p, size), y, size, font, color);
 }
 function wrap(font: PDFFont, s: string, size: number, width: number): string[] {
   const out: string[] = [];
-  for (const para of s.split("\n")) {
+  for (const para of s.split(/\r?\n/).map((x) => printable(font, x))) {
     let line = "";
     for (const word of para.split(/\s+/)) {
       const next = line ? `${line} ${word}` : word;

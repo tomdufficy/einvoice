@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <!-- Local-only: the page may not send data anywhere except its own origin. Keep this strict. -->
   <meta http-equiv="Content-Security-Policy"
@@ -30,7 +31,7 @@
 
     <section class="card">
       <h2 class="eyebrow">Input</h2>
-      <label class="drop" id="drop">
+      <label class="drop" id="drop" tabindex="0" role="button" aria-label="Choose an Excel invoice file (.xlsx)">
         <input type="file" id="file" accept=".xlsx" hidden>
         <span class="drop-title">Drop an invoice workbook</span>
         <span class="drop-hint">or click to choose a .xlsx file. Nothing is uploaded.</span>

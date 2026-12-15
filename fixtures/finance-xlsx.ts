@@ -46,16 +46,16 @@ const footer = '&L&"Arial,Regular"&9T: +45 11 22 33 44\nwww.muster-planung.examp
 /** Seller and customer block, as in finance's file. The E-Mail lines and "Ihre Referenz" are what XRechnung needs on top. */
 const head = (number: string, subject: string): Record<string, Value> => ({
   A1: { f: "TODAY()", v: 46402 }, // 15.01.2027
-  D1: "Rahmenplanung",
+  D1: "Beratungsleistungen",
   F1: `Rechnungsnummer:      ${number}`,
   D3: "Adresse",
   A4: "Muster Planung ApS", D4: "Beispiel Stadtentwicklung GmbH ",
   A5: "Eksempelvej 1", D5: "z. Hd.",
-  A6: "1000 Kopenhagen", D6: "Musterstraße 1",
+  A6: "1000 Eksempelby", D6: "Musterstraße 1",
   A7: "Dänemark", D7: "12345 Musterstadt",
   A8: "E-Mail: rechnung@muster-planung.example", D8: "E-Mail: eingangsrechnung@beispiel-stadt.example",
   A10: "Ihre Referenz:", D10: "BV-2025-17",
-  A11: "Betreff:", D11: "Rahmenplanung ",
+  A11: "Betreff:", D11: "Beratungsleistungen ",
   D12: subject,
   A13: "Leistungszeitraum:", D13: "10/2026 - 12/2026",
   A15: "Leistungsposition", F15: "Honorar",
@@ -68,7 +68,7 @@ const tail = (row: number): Record<string, Value> => ({
   [`A${row + 4}`]: "SWIFT Address", [`D${row + 4}`]: "MUSTDKKK",
   [`A${row + 5}`]: "Zahlbar innerhalb von", [`D${row + 5}`]: "15 Tagen",
   [`A${row + 7}`]: "Mit freundlichen Grüßen",
-  [`A${row + 8}`]: "Max Mustermann, Partner, Architekt",
+  [`A${row + 8}`]: "Max Mustermann, Geschäftsführer",
 });
 
 /**
@@ -79,12 +79,12 @@ const tail = (row: number): Record<string, Value> => ({
 export const teilrechnungXlsx = ({ asFinanceHasIt = false } = {}) => {
   const cells: Record<string, Value> = {
     ...head("27003", "Teilrechnung 03"),
-    A16: "1. Grundlagenermittlung", F16: 2000,
-    A17: "2. Vorentwurf", F17: 50000,
+    A16: "1. Analyse", F16: 2000,
+    A17: "2. Konzept", F17: 50000,
     A18: "davon:",
     A19: "Studie A", F19: 6000,
     A20: "Studie B", F20: 4000,
-    A21: "3. Entwurf", F21: 20000,
+    A21: "3. Ausarbeitung", F21: 20000,
     A22: "4. Besprechungen", F22: 10000,
     A24: "Zwischensumme", F24: { f: "SUM(F16,F17,F21,F22,F23)", v: 82000 },
     A25: "abzgl. Zahlungen vorherige Teilrechnungen",
@@ -102,6 +102,6 @@ export const teilrechnungXlsx = ({ asFinanceHasIt = false } = {}) => {
   }
   return buildXlsx([
     { name: "Rechnung", footer, cells },
-    { name: "Anlage", cells: { A1: "Beispielquartier Musterallee | Musterstadt" } },
+    { name: "Anlage", cells: { A1: "Projekt Musterstadt" } },
   ]);
 };
