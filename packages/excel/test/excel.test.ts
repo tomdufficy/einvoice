@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { computeTotals, hasBlockingIssues, validate } from "@einvoice/core";
-import { readInvoiceXlsx, readXlsx } from "../src";
+import { excelDate, readInvoiceXlsx, readXlsx } from "../src";
 import { buildXlsx, teilrechnungXlsx } from "../../../fixtures/finance-xlsx";
 
 describe("xlsx parser", () => {
@@ -30,12 +30,12 @@ describe("finance's invoice layout", () => {
       buyerReference: "BV-2025-17",
       payment: { iban: "DK5000400440116243", bic: "MUSTDKKK" },
       vatExemptionReason: "Die Rechnung unterliegt dem Reverse-Charge-Verfahren.",
-      notes: ["Betreff: Rahmenplanung – Teilrechnung 03"],
+      notes: ["Betreff: Beratungsleistungen – Teilrechnung 03"],
     });
     expect(inv.seller).toMatchObject({
       name: "Muster Planung ApS", vatId: "DK12345674", email: "rechnung@muster-planung.example",
       contactName: "Max Mustermann", contactPhone: "+45 11 22 33 44",
-      address: { street: "Eksempelvej 1", postcode: "1000", city: "Kopenhagen", countryCode: "DK" },
+      address: { street: "Eksempelvej 1", postcode: "1000", city: "Eksempelby", countryCode: "DK" },
     });
     expect(inv.buyer).toMatchObject({
       name: "Beispiel Stadtentwicklung GmbH", vatId: "DE123456789", email: "eingangsrechnung@beispiel-stadt.example",
@@ -51,9 +51,9 @@ describe("finance's invoice layout", () => {
 
   it("takes positions from the subtotal formula, deducts earlier invoices and adds the surcharge", () => {
     expect(inv.lines.map((l) => [l.description, l.quantity * l.unitPrice])).toEqual([
-      ["1. Grundlagenermittlung", 200000],
-      ["2. Vorentwurf", 5000000],
-      ["3. Entwurf", 2000000],
+      ["1. Analyse", 200000],
+      ["2. Konzept", 5000000],
+      ["3. Ausarbeitung", 2000000],
       ["4. Besprechungen", 1000000],
       ["abzgl. Teilrechnung 1 (Nr. 26045 vom 15.11.2026)", -3000000],
       ["abzgl. Teilrechnung 2 (Nr. 26071 vom 15.12.2026)", -2500000],
@@ -88,6 +88,28 @@ describe("finance's invoice layout", () => {
     expect(r.deductions).toEqual([{ description: "Teilrechnung 1" }]);
     expect(validate(r.invoice, "zugferd").find((i) => i.rule === "REF-MISSING")?.severity).toBe("warning");
     expect(computeTotals(r.invoice).lineTotal).toBe(6000);
+  });
+
+  it("sends a Storno with negative amounts as a credit note with positive amounts", () => {
+    const xlsx = buildXlsx([{ name: "Rechnung", cells: {
+      F1: "Rechnungsnummer: 3", A11: "Betreff:", D11: "Stornorechnung zu Nr. 2", A15: "Leistungsposition", F15: "Betrag",
+      A16: "Beratung", F16: -1000, A17: "Summe", F17: -1000, A18: "zzgl. 19 % USt.", F18: -190, A19: "Gesamtbetrag", F19: -1190,
+    } }]);
+    const r = readInvoiceXlsx(xlsx);
+    expect(r.invoice.kind).toBe("creditOrCancellation");
+    expect(computeTotals(r.invoice).taxInclusive).toBe(119000);
+    expect(r.invoice.expectedGrossTotal).toBe(119000);
+    expect(r.issues.map((i) => i.rule)).toContain("EXCEL-CREDIT-SIGN");
+  });
+
+  it("explains password-protected files and reads 1904 dates and single-day periods", () => {
+    expect(() => readInvoiceXlsx(new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0, 0, 0, 0]))).toThrow(/password-protected/);
+    const r = readInvoiceXlsx(buildXlsx([{ name: "Rechnung", cells: {
+      F1: "Rechnungsnummer: 4", A13: "Leistungszeitraum:", D13: "15.03.2026", A15: "Leistungsposition", F15: "Betrag", A16: "Beratung", F16: 10,
+    } }]));
+    expect(r.invoice.servicePeriod).toEqual({ from: "2026-03-15", to: "2026-03-15" });
+    expect(excelDate(45000, true)).toBe("2027-03-16"); // the 1904 system is 1,462 days later
+    expect(excelDate(45000)).toBe("2023-03-15");
   });
 
   it("uses the VAT rate and gross total shown below the net total", () => {

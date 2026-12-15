@@ -1,11 +1,19 @@
 :root {
   --bg: #f5f5f7; --card: #fff; --text: #1d1d1f; --muted: #6e6e73; --line: #e5e5ea;
-  --accent: #1d1d1f; --ok: #1f7a4d; --warn: #b25d00; --err: #c62828; --info: #3a5bbf;
+  --accent: #1d1d1f; --control: #8e8e93;
+  /* Traffic light. Text colours meet WCAG 2.1 AA 4.5:1 (EN 301 549) on cards and page; badges carry a symbol as
+     well as a colour (WCAG 1.4.1), with at least 3:1 for the symbol and the badge edge (WCAG 1.4.11). */
+  --ok: #1b7f3b; --warn: #8a5a00; --err: #c62828; --info: #3a5bbf;
+  --ok-fill: #1b7f3b; --warn-fill: #f5b800; --err-fill: #c62828; --info-fill: #3a5bbf; --none-fill: #d1d1d6;
+  --ok-ink: #fff; --warn-ink: #1d1d1f; --err-ink: #fff; --info-ink: #fff; --none-ink: #1d1d1f;
   font-family: -apple-system, "SF Pro Text", "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
   color: var(--text); background: var(--bg);
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #000; --card: #1c1c1e; --text: #f5f5f7; --muted: #98989d; --line: #2c2c2e; --accent: #f5f5f7; }
+  :root { --bg: #000; --card: #1c1c1e; --text: #f5f5f7; --muted: #98989d; --line: #2c2c2e; --accent: #f5f5f7; --control: #7c7c80;
+    --ok: #30d158; --warn: #ffd60a; --err: #ff6b60; --info: #6aa0ff;
+    --ok-fill: #30d158; --warn-fill: #ffd60a; --err-fill: #ff6b60; --info-fill: #6aa0ff; --none-fill: #48484a;
+    --ok-ink: #000; --warn-ink: #000; --err-ink: #000; --info-ink: #000; --none-ink: #f5f5f7; }
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -15,22 +23,30 @@ body { margin: 0; }
 .sub { margin: 4px 0 0; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 20px; display: grid; gap: 12px; }
 .eyebrow { font-size: 12px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0; }
-.drop { border: 1.5px dashed var(--line); border-radius: 14px; padding: 28px; text-align: center; cursor: pointer; display: grid; gap: 4px; }
-.drop:hover, .drop.over { border-color: var(--muted); }
+.drop { border: 1.5px dashed var(--control); border-radius: 14px; padding: 28px; text-align: center; cursor: pointer; display: grid; gap: 4px; }
+.drop:hover, .drop.over { border-color: var(--text); }
+:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
 .drop-title { font-weight: 500; }
 .drop-hint { color: var(--muted); font-size: 14px; }
 button { font: inherit; border-radius: 999px; padding: 12px 18px; cursor: pointer; border: 1px solid transparent; }
 button:disabled { opacity: 0.4; cursor: not-allowed; }
 .primary { background: var(--accent); color: var(--card); font-weight: 600; }
-.secondary { background: transparent; color: var(--text); border-color: var(--line); }
+.secondary { background: transparent; color: var(--text); border-color: var(--control); }
 .link { background: none; color: var(--info); padding: 0; justify-self: start; }
 .facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 0; }
 .facts dt { color: var(--muted); }
 .facts dd { margin: 0; font-variant-numeric: tabular-nums; }
 .issues { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.issues li { display: grid; grid-template-columns: 10px 1fr; gap: 10px; align-items: baseline; font-size: 14px; }
-.issues li::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--sev); }
-.issues .error { --sev: var(--err); } .issues .warning { --sev: var(--warn); } .issues .info { --sev: var(--info); }
+.issues li { display: grid; grid-template-columns: 16px 1fr; gap: 10px; align-items: start; font-size: 14px; }
+/* Severity badge: colour plus symbol, so it does not rely on colour alone. */
+.issues li::before, .field::before { content: var(--glyph, ""); width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box;
+  background: var(--sev-fill, var(--none-fill)); color: var(--sev-ink, var(--none-ink)); box-shadow: inset 0 0 0 1px var(--sev-edge, transparent);
+  font: 700 11px/16px system-ui, sans-serif; text-align: center; }
+.issues .error, .field[data-sev="error"] { --sev: var(--err); --sev-fill: var(--err-fill); --sev-ink: var(--err-ink); --glyph: "\00D7"; }
+.issues .warning, .field[data-sev="warning"] { --sev: var(--warn); --sev-fill: var(--warn-fill); --sev-ink: var(--warn-ink); --sev-edge: var(--warn); --glyph: "!"; }
+.issues .info { --sev: var(--info); --sev-fill: var(--info-fill); --sev-ink: var(--info-ink); --glyph: "i"; }
+.field[data-sev="ok"] { --sev: var(--ok); --sev-fill: var(--ok-fill); --sev-ink: var(--ok-ink); --glyph: "\2713"; }
+.field[data-sev="none"] { --sev: var(--muted); --sev-fill: var(--none-fill); --sev-ink: var(--none-ink); --glyph: "\2013"; }
 .issues small { color: var(--muted); display: block; }
 .status { margin: 0; font-size: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
 .status.ok { color: var(--ok); } .status.bad { color: var(--err); }
@@ -69,18 +85,15 @@ button.small { padding: 6px 14px; font-size: 14px; }
 .fields { display: grid; gap: 18px; }
 .group h3 { font-size: 13px; font-weight: 600; margin: 0 0 4px; }
 .field { display: grid; grid-template-columns: 140px 1fr; gap: 2px 12px; align-items: center; font-size: 14px;
-  padding: 7px 0 7px 16px; border-top: 1px solid var(--line); position: relative; }
-.field::before { content: ""; position: absolute; left: 0; top: 14px; width: 8px; height: 8px; border-radius: 50%; background: var(--sev, var(--line)); }
-.field[data-sev="ok"] { --sev: var(--ok); }
-.field[data-sev="error"] { --sev: var(--err); }
-.field[data-sev="warning"] { --sev: var(--warn); }
-.field[data-sev="none"] { --sev: var(--line); }
+  padding: 7px 0 7px 24px; border-top: 1px solid var(--line); position: relative; }
+.field::before { position: absolute; left: 0; top: 10px; }
 .field .label { color: var(--muted); }
 .field .val { overflow-wrap: anywhere; }
 .field .note { grid-column: 2; font-size: 12px; color: var(--sev); }
 .field .note:empty { display: none; }
 .field[data-sev="none"] .note { color: var(--muted); }
-.field input { font: inherit; font-size: 14px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px;
+@media (prefers-color-scheme: dark) { .issues .warning, .field[data-sev="warning"] { --sev-edge: transparent; } }
+.field input { font: inherit; font-size: 14px; padding: 6px 10px; border: 1px solid var(--control); border-radius: 8px;
   background: var(--card); color: var(--text); width: 100%; box-sizing: border-box; min-width: 0; }
 .field[data-sev="error"] input { border-color: var(--err); }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }

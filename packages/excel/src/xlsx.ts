@@ -21,9 +21,15 @@ export interface Sheet {
   headerFooter: string[];
 }
 
-export interface Workbook { sheets: Sheet[] }
+export interface Workbook {
+  sheets: Sheet[];
+  /** Mac Excel's 1904 date system: date serials count from 1904-01-01. */
+  date1904: boolean;
+}
 
 const MAX_BYTES = 20_000_000;
+/** Limit on the unpacked size, so a crafted file cannot freeze the browser. */
+const MAX_UNPACKED = 100_000_000;
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 export const unescapeXml = (s: string) =>
@@ -56,10 +62,22 @@ function headerFooterText(s: string): string[] {
 
 export function readXlsx(bytes: Uint8Array): Workbook {
   if (bytes.length > MAX_BYTES) throw new Error("The file is larger than 20 MB.");
+  // Password-protected workbooks and old .xls files are not zip files but OLE containers (D0 CF 11 E0).
+  if (bytes[0] === 0xd0 && bytes[1] === 0xcf && bytes[2] === 0x11 && bytes[3] === 0xe0)
+    throw new Error("The file is password-protected or an old .xls file. Save it in Excel as \"Excel Workbook (.xlsx)\" without a password.");
   let files: Record<string, Uint8Array>;
+  let unpacked = 0;
   try {
-    files = unzipSync(bytes, { filter: (f) => f.name.endsWith(".xml") || f.name.endsWith(".rels") });
-  } catch {
+    files = unzipSync(bytes, {
+      filter: (f) => {
+        if (!(f.name.endsWith(".xml") || f.name.endsWith(".rels"))) return false;
+        unpacked += f.originalSize;
+        if (unpacked > MAX_UNPACKED) throw new Error("too large");
+        return true;
+      },
+    });
+  } catch (e) {
+    if (e instanceof Error && e.message === "too large") throw new Error("The workbook is too large to read (over 100 MB unpacked).");
     throw new Error("This is not an .xlsx file. Save it in Excel as \"Excel Workbook (.xlsx)\".");
   }
   const text = (path: string) => (files[path] ? strFromU8(files[path]!) : undefined);
@@ -107,10 +125,11 @@ export function readXlsx(bytes: Uint8Array): Workbook {
     sheets.push({ name: a.name ?? "", cells, at: (r, c) => index.get(`${r}:${c}`), headerFooter });
   }
   if (sheets.length === 0) throw new Error("The workbook has no sheets.");
-  return { sheets };
+  return { sheets, date1904: /<workbookPr\b[^>]*\bdate1904="(?:1|true)"/.test(workbook) };
 }
 
-/** Excel date serial (1900 date system) → YYYY-MM-DD. */
-export function excelDate(serial: number): string {
-  return new Date(Date.UTC(1899, 11, 30) + Math.round(serial) * 86_400_000).toISOString().slice(0, 10);
+/** Excel date serial → YYYY-MM-DD. `date1904` for workbooks saved with Mac Excel's 1904 date system. */
+export function excelDate(serial: number, date1904 = false): string {
+  const epoch = date1904 ? Date.UTC(1904, 0, 1) : Date.UTC(1899, 11, 30);
+  return new Date(epoch + Math.round(serial) * 86_400_000).toISOString().slice(0, 10);
 }

@@ -14,7 +14,8 @@ The codes come from UNTDID 1001. For XRechnung, rule BR-DE-17 allows only:
 The reference to earlier invoices is optional in EN 16931, XRechnung and ZUGFeRD, so the app only warns when it
 is missing. It helps the customer match the invoice to the ones it refers to.
 
-Cumulative advance invoices are a known gap in EN 16931, so the app warns on them.
+Cumulative advance invoices are a known gap in EN 16931: there is no own type code, so the app sends them as 326
+with the deductions as lines, and shows this as information.
 
 ## Deducting earlier invoices (Schlussrechnung, cumulative)
 
