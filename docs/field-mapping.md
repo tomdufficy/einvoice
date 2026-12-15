@@ -18,7 +18,7 @@ The sheet named "Rechnung" is read (otherwise the first sheet).
 | Rows after `abzgl. …` up to the next `Zwischensumme` | Earlier invoices, deducted as negative lines | BG-25, BG-3 |
 | Other rows with an amount before `Summe` (e.g. `Nebenkosten 5 %`) | Surcharge line | BG-25 |
 | `Summe` | Net total, cross-checked against the lines | BT-109 |
-| `zzgl. 19 % USt.`, `Gesamtbetrag` below `Summe` | VAT rate and gross total; otherwise 19 % | BT-152, BT-112 |
+| `zzgl. 19 % USt.`, `Gesamtbetrag` below `Summe` | VAT rate and gross total; otherwise 19 %. One rate per invoice: another rate is a warning, several rates an error | BT-152, BT-112 |
 | Sentence with `Reverse-Charge` or `§ 13b` | VAT category AE (0 %), the sentence as exemption reason | BT-151, BT-120 |
 | `IBAN`, `SWIFT Address` / `BIC` | Bank account | BT-84, BT-86 |
 | `Zahlbar innerhalb von` `15 Tagen` | Due date = invoice date + 15 days | BT-9 |

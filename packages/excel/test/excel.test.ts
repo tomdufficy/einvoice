@@ -122,5 +122,17 @@ describe("finance's invoice layout", () => {
     expect(r.invoice.lines[0]).toMatchObject({ vatCategory: "S", vatRate: 19 });
     expect(r.invoice.expectedGrossTotal).toBe(119000);
     expect(computeTotals(r.invoice).taxInclusive).toBe(119000);
+    expect(r.issues.map((i) => i.rule)).not.toContain("EXCEL-VAT-RATE");
+  });
+
+  it("flags a rate other than 19 % and blocks mixed rates", () => {
+    const sheet = (vatRows: Record<string, string | number>) => buildXlsx([{ name: "Rechnung", cells: {
+      F1: "Rechnungsnummer: 5", A15: "Leistungsposition", F15: "Betrag", A16: "Beratung", F16: 1000, A17: "Summe", F17: 1000, ...vatRows,
+    } }]);
+    const seven = readInvoiceXlsx(sheet({ A18: "zzgl. 7 % USt.", F18: 70, A19: "Gesamtbetrag", F19: 1070 }));
+    expect(seven.invoice.lines[0]!.vatRate).toBe(7);
+    expect(seven.issues.find((i) => i.rule === "EXCEL-VAT-RATE")?.severity).toBe("warning");
+    const mixed = readInvoiceXlsx(sheet({ A18: "zzgl. 19 % USt.", F18: 100, A19: "zzgl. 7 % USt.", F19: 30, A20: "Gesamtbetrag", F20: 1130 }));
+    expect(mixed.issues.find((i) => i.rule === "EXCEL-VAT-MIXED")?.severity).toBe("error");
   });
 });
