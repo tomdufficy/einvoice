@@ -225,7 +225,7 @@ function drawInvoice(doc: PDFDocument, inv: Invoice, regular: PDFFont, bold: PDF
 
   // Logo (top left) and seller (top right)
   if (logo) {
-    const s = Math.min(150 / logo.width, 48 / logo.height); // fill the 150 × 48 pt box, keeping proportions
+    const s = Math.min(75 / logo.width, 24 / logo.height); // fill the 75 × 24 pt box (same as BOX in apps/web/src/logo-size.ts)
     c.page.drawImage(logo, { x: M, y: c.y - logo.height * s, width: logo.width * s, height: logo.height * s });
   }
   const seller = inv.seller;

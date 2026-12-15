@@ -1,9 +1,9 @@
 /** Sizes for the logo on the PDF. Kept apart from the DOM code so they can be tested. */
 
-/** The logo box on the PDF, in points (about 53 × 17 mm). */
-export const BOX = { w: 150, h: 48 };
+/** The logo box on the PDF, in points (about 26 × 8.5 mm). Same as in packages/pdf/src/index.ts. */
+export const BOX = { w: 75, h: 24 };
 /** Largest stored logo, in pixels: 300 dpi when it fills the box. */
-export const MAX = { w: 625, h: 200 };
+export const MAX = { w: 313, h: 100 };
 /** Below this the logo is likely to print blurry. */
 export const MIN_DPI = 150;
 

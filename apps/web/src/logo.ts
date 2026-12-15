@@ -3,7 +3,7 @@
  * It is never uploaded and never part of the repo.
  *
  * On upload the image is redrawn on a canvas and saved as a clean PNG: sRGB colour (CMYK logos would break
- * PDF/A), at most 625 × 200 px (300 dpi in the PDF's logo box), without hidden metadata.
+ * PDF/A), at most 313 × 100 px (300 dpi in the PDF's logo box), without hidden metadata.
  */
 import { t } from "./i18n";
 import { printDpi, targetSize, MIN_DPI } from "./logo-size";
@@ -112,8 +112,8 @@ export function setupLogoPicker(): () => void {
   };
   const lowResNote = (w: number, h: number) =>
     printDpi(w, h) < MIN_DPI
-      ? () => t(`Small image (${w} × ${h} px). It may print blurry; about 600 px wide or more is best.`,
-          `Kleines Bild (${w} × ${h} px). Es kann unscharf gedruckt werden; ideal sind etwa 600 px Breite oder mehr.`)
+      ? () => t(`Small image (${w} × ${h} px). It may print blurry; about 300 px wide or more is best.`,
+          `Kleines Bild (${w} × ${h} px). Es kann unscharf gedruckt werden; ideal sind etwa 300 px Breite oder mehr.`)
       : undefined;
 
   const show = () => {
