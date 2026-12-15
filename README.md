@@ -32,18 +32,18 @@ emails and the earlier invoice numbers. Our invoice email is remembered on the P
 
 | Field | Example | XRechnung | ZUGFeRD |
 |---|---|---|---|
-| Name | Muster Planung GmbH | Yes | Yes |
+| Name | Muster Beratung GmbH | Yes | Yes |
 | Street, postcode, city, country | Beispielweg 1, 10115 Berlin, DE | Yes | Yes |
 | VAT ID | DE999999999 | Yes | Yes |
 | IBAN | DE89 3704 0044 0532 0130 00 | Yes | Yes |
-| Invoice email | rechnung@muster-planung.example | Yes | No |
-| Contact name, phone, email | Buchhaltung, +49 30 0000000, buchhaltung@muster-planung.example | Yes | No |
+| Invoice email | rechnung@muster-beratung.example | Yes | No |
+| Contact name, phone, email | Buchhaltung, +49 30 0000000, buchhaltung@muster-beratung.example | Yes | No |
 
 **Customer**
 
 | Field | Example | XRechnung | ZUGFeRD |
 |---|---|---|---|
-| Name | Beispiel Bau GmbH | Yes | Yes |
+| Name | Beispiel Handel GmbH | Yes | Yes |
 | Street, postcode, city, country | Musterstraße 1, 20095 Hamburg, DE | Yes | Yes |
 | Invoice email | eingangsrechnung@beispiel-bau.example | Yes | No |
 | VAT ID | DE888888888 | No | No |

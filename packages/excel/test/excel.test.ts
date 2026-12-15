@@ -33,12 +33,12 @@ describe("finance's invoice layout", () => {
       notes: ["Betreff: Beratungsleistungen – Teilrechnung 03"],
     });
     expect(inv.seller).toMatchObject({
-      name: "Muster Planung ApS", vatId: "DK12345674", email: "rechnung@muster-planung.example",
+      name: "Muster Beratung ApS", vatId: "DK12345674", email: "rechnung@muster-beratung.example",
       contactName: "Max Mustermann", contactPhone: "+45 11 22 33 44",
       address: { street: "Eksempelvej 1", postcode: "1000", city: "Eksempelby", countryCode: "DK" },
     });
     expect(inv.buyer).toMatchObject({
-      name: "Beispiel Stadtentwicklung GmbH", vatId: "DE123456789", email: "eingangsrechnung@beispiel-stadt.example",
+      name: "Beispiel Kunde GmbH", vatId: "DE123456789", email: "eingangsrechnung@beispiel-kunde.example",
       address: { street: "Musterstraße 1", postcode: "12345", city: "Musterstadt", countryCode: "DE" },
     });
     expect(readInvoiceXlsx(teilrechnungXlsx()).paymentTermDays).toBe(15);
@@ -81,7 +81,7 @@ describe("finance's invoice layout", () => {
   it("lists deduction rows without invoice numbers so they can be filled in", () => {
     const xlsx = buildXlsx([{ name: "Rechnung", cells: {
       F1: "Rechnungsnummer: 1", A15: "Leistungsposition", F15: "Honorar",
-      A16: "1. Planung", F16: 100, A17: "Zwischensumme", F17: { f: "SUM(F16)", v: 100 },
+      A16: "1. Analyse", F16: 100, A17: "Zwischensumme", F17: { f: "SUM(F16)", v: 100 },
       A18: "abzgl. Zahlungen", A19: "Teilrechnung 1", F19: 40, A20: "Summe", F20: 60,
     } }]);
     const r = readInvoiceXlsx(xlsx);
