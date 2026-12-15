@@ -21,6 +21,10 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - name: No files inlined as data URLs
+        run: |
+          # The CSP blocks fetching data: URLs, so an inlined asset (font, colour profile) breaks the PDF button.
+          if grep -lE 'data:(application/octet-stream|font/|application/vnd)' apps/web/dist/assets/*.js; then exit 1; fi
       - name: Block real data
         run: |
           # Fails if any spreadsheet, PDF or XML outside templates/ and fixtures/ is committed.
