@@ -206,14 +206,27 @@ export function readFinanceWorkbook(wb: Workbook): ReadResult {
       }
     }
     // 3. Below the total: VAT and gross total, if the sheet shows them
+    const rates = new Set<number>();
     for (let g = r + 1; g <= Math.min(r + 6, lastRow); g++) {
       const t = str(labelOf(g));
       const rate = /(\d+(?:,\d+)?)\s*%\s*(?:USt|MwSt|Umsatzsteuer|Mehrwertsteuer)|(?:USt|MwSt|Umsatzsteuer|Mehrwertsteuer)\D*(\d+(?:,\d+)?)\s*%/i.exec(t);
-      if (rate && !reverseCharge) {
-        vat = { category: "S", rate: Number((rate[1] ?? rate[2])!.replace(",", ".")) };
-        for (const l of lines) l.vatRate = vat.rate;
-      }
+      if (rate && !reverseCharge) rates.add(Number((rate[1] ?? rate[2])!.replace(",", ".")));
       if (/^(?:Gesamtbetrag|Rechnungsbetrag|Bruttobetrag|Gesamt brutto|Endbetrag)/i.test(t)) gross = amountOf(g);
+    }
+    // One VAT rate per invoice. 19 % is the normal rate; anything else is flagged.
+    const pct = (n: number, de: boolean) => `${de ? String(n).replace(".", ",") : n} %`;
+    const found = [...rates];
+    if (found.length > 1) {
+      issue("error", "EXCEL-VAT-MIXED", "BT-152",
+        `The file shows more than one VAT rate (${found.map((n) => pct(n, false)).join(", ")}). The app handles one rate per invoice. Make one invoice per rate.`,
+        `Die Datei zeigt mehrere Steuersätze (${found.map((n) => pct(n, true)).join(", ")}). Die App unterstützt einen Steuersatz pro Rechnung. Bitte je Steuersatz eine eigene Rechnung erstellen.`);
+    } else if (found.length === 1) {
+      vat = { category: "S", rate: found[0]! };
+      for (const l of lines) l.vatRate = vat.rate;
+      if (vat.rate !== 19)
+        issue("warning", "EXCEL-VAT-RATE", "BT-152",
+          `The file shows ${pct(vat.rate, false)} VAT instead of the usual 19 %. Check that this rate is right.`,
+          `Die Datei zeigt ${pct(vat.rate, true)} USt. statt der üblichen 19 %. Bitte prüfen, ob der Steuersatz stimmt.`);
     }
     if (net !== undefined && toCents(net) !== sumCents())
       issue("warning", "EXCEL-TOTAL", "BT-109", `The lines add up to ${(sumCents() / 100).toFixed(2)}, but the Excel total is ${net.toFixed(2)}.`,
