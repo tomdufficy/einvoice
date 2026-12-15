@@ -28,6 +28,8 @@ const eur = (cents: number) =>
   new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" }).format(cents / 100);
 const qty = (n: number) => new Intl.NumberFormat("de-DE", { maximumFractionDigits: 4 }).format(n);
 const dateDe = (iso: string) => iso.split("-").reverse().join(".");
+/** Country name in German for addresses outside Germany ("DK" → "Dänemark"); empty for Germany. */
+const country = (code: string) => (code && code !== "DE" ? (new Intl.DisplayNames("de", { type: "region" }).of(code) ?? code) : "");
 
 export async function buildZugferdPdf(inv: Invoice, ciiXml: string, assets: PdfAssets, now = new Date()): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
@@ -216,15 +218,15 @@ function drawInvoice(doc: PDFDocument, inv: Invoice, regular: PDFFont, bold: PDF
     c.page.drawImage(logo, { x: M, y: c.y - logo.height * s, width: logo.width * s, height: logo.height * s });
   }
   const seller = inv.seller;
-  const sellerLines = [seller.name, seller.address.street ?? "", `${seller.address.postcode} ${seller.address.city}`,
+  const sellerLines = [seller.name, seller.address.street ?? "", `${seller.address.postcode} ${seller.address.city}`, country(seller.address.countryCode),
     seller.contactPhone ?? "", seller.contactEmail ?? seller.email ?? ""].filter(Boolean);
   sellerLines.forEach((l, i) => textRight(c, l, right, c.y - 8 - i * 11, 8, i === 0 ? bold : regular, i === 0 ? INK : MUTED));
   c.y -= 120;
 
   // Recipient
   const b = inv.buyer;
-  text(c, `${seller.name} · ${seller.address.street ?? ""} · ${seller.address.postcode} ${seller.address.city}`, M, c.y + 16, 6.5, regular, MUTED);
-  [b.name, b.address.street ?? "", `${b.address.postcode} ${b.address.city}`, b.address.countryCode !== "DE" ? b.address.countryCode : ""]
+  text(c, [seller.name, seller.address.street, `${seller.address.postcode} ${seller.address.city}`, country(seller.address.countryCode)].filter(Boolean).join(" · "), M, c.y + 16, 6.5, regular, MUTED);
+  [b.name, b.address.street ?? "", `${b.address.postcode} ${b.address.city}`, country(b.address.countryCode)]
     .filter(Boolean).forEach((l, i) => text(c, l, M, c.y - i * 13, 10));
 
   // Invoice facts (right column)
@@ -247,14 +249,19 @@ function drawInvoice(doc: PDFDocument, inv: Invoice, regular: PDFFont, bold: PDF
   text(c, KINDS[inv.kind].labelDe, M, c.y, 20, bold);
   c.y -= 30;
 
-  // Line table
+  // Line table. Service invoices (every line a lump sum, as in finance's files) show only the service and its
+  // amount; quantity, unit and unit price appear only when a line actually has them.
+  const services = inv.lines.every((l) => Math.abs(l.quantity) === 1 && l.unitCode === "LS");
   const cols = { pos: M, desc: M + 28, qty: 360, unit: 368, price: 470, total: right };
+  const descWidth = services ? right - 110 - cols.desc : cols.qty - cols.desc - 50;
   const header = () => {
     text(c, "Pos.", cols.pos, c.y, 8, regular, MUTED);
-    text(c, "Beschreibung", cols.desc, c.y, 8, regular, MUTED);
-    textRight(c, "Menge", cols.qty, c.y, 8, regular, MUTED);
-    text(c, "Einheit", cols.unit, c.y, 8, regular, MUTED);
-    textRight(c, "Einzelpreis", cols.price, c.y, 8, regular, MUTED);
+    text(c, services ? "Leistung" : "Beschreibung", cols.desc, c.y, 8, regular, MUTED);
+    if (!services) {
+      textRight(c, "Menge", cols.qty, c.y, 8, regular, MUTED);
+      text(c, "Einheit", cols.unit, c.y, 8, regular, MUTED);
+      textRight(c, "Einzelpreis", cols.price, c.y, 8, regular, MUTED);
+    }
     textRight(c, "Betrag", cols.total, c.y, 8, regular, MUTED);
     c.y -= 8;
     c.page.drawLine({ start: { x: M, y: c.y }, end: { x: right, y: c.y }, thickness: 0.5, color: LINE });
@@ -262,14 +269,16 @@ function drawInvoice(doc: PDFDocument, inv: Invoice, regular: PDFFont, bold: PDF
   };
   header();
   inv.lines.forEach((l, i) => {
-    const desc = wrap(regular, l.description, 9, cols.qty - cols.desc - 50);
+    const desc = wrap(regular, l.description, 9, descWidth);
     const h = desc.length * 12 + 8;
     if (c.y - h < 120) { newPage(c); header(); }
     text(c, String(i + 1), cols.pos, c.y);
     desc.forEach((d, j) => text(c, d, cols.desc, c.y - j * 12));
-    textRight(c, qty(l.quantity), cols.qty, c.y);
-    text(c, UNITS[l.unitCode] ?? l.unitCode, cols.unit, c.y);
-    textRight(c, eur(l.unitPrice), cols.price, c.y);
+    if (!services) {
+      textRight(c, qty(l.quantity), cols.qty, c.y);
+      text(c, UNITS[l.unitCode] ?? l.unitCode, cols.unit, c.y);
+      textRight(c, eur(l.unitPrice), cols.price, c.y);
+    }
     textRight(c, eur(lineNet(l.quantity, l.unitPrice)), cols.total, c.y);
     c.y -= h;
   });
