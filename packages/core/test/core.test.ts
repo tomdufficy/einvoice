@@ -34,7 +34,7 @@ describe("validate", () => {
   });
   it("requires a reference on cancellations", () => {
     const inv: Invoice = { ...sampleInvoice, kind: "creditOrCancellation" };
-    expect(validate(inv, "zugferd").map((i) => i.rule)).toContain("REF-REQUIRED");
+    expect(validate(inv, "zugferd").map((i) => i.rule)).toContain("REF-MISSING");
   });
   it("flags reverse charge without customer VAT ID", () => {
     const { vatId: _drop, ...buyer } = sampleInvoice.buyer;

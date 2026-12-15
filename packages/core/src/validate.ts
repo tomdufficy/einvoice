@@ -58,8 +58,8 @@ export function validate(inv: Invoice, target: Target): Issue[] {
     err("BR-DE-17", "BT-3", `Invoice type code ${code} is not allowed in XRechnung.`);
 
   // References to earlier invoices
-  if (kind.requiresPrecedingInvoice && inv.precedingInvoices.length === 0)
-    err("REF-REQUIRED", "BG-3", `A ${kind.labelEn.toLowerCase()} must reference the earlier invoice(s) by number and date.`);
+  if (kind.expectsPrecedingInvoice && inv.precedingInvoices.length === 0)
+    warn("REF-MISSING", "BG-3", `No earlier invoice is referenced. Adding the number and date of the earlier invoice(s) helps the customer match this ${kind.labelEn.toLowerCase()}.`);
   if (inv.kind === "cumulativePartial")
     warn("CUMULATIVE", undefined, "Cumulative advance invoices are a known gap in EN 16931.");
 

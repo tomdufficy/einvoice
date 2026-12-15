@@ -14,15 +14,16 @@ export interface KindInfo {
   labelEn: string;
   defaultTypeCode: string;
   alternativeTypeCodes: readonly string[];
-  requiresPrecedingInvoice: boolean;
+  /** The invoice normally refers to earlier invoice(s) (BG-3). Optional in EN 16931, so a warning only. */
+  expectsPrecedingInvoice: boolean;
 }
 
 export const KINDS: Record<InvoiceKind, KindInfo> = {
-  invoice: { labelDe: "Rechnung", labelEn: "Invoice", defaultTypeCode: "380", alternativeTypeCodes: [], requiresPrecedingInvoice: false },
-  partial: { labelDe: "Abschlagsrechnung", labelEn: "Interim invoice", defaultTypeCode: "326", alternativeTypeCodes: ["875"], requiresPrecedingInvoice: false },
-  final: { labelDe: "Schlussrechnung", labelEn: "Final invoice", defaultTypeCode: "380", alternativeTypeCodes: ["877"], requiresPrecedingInvoice: true },
-  creditOrCancellation: { labelDe: "Gutschrift / Stornorechnung", labelEn: "Credit note / cancellation", defaultTypeCode: "381", alternativeTypeCodes: ["384"], requiresPrecedingInvoice: true },
-  cumulativePartial: { labelDe: "Kumulative Anzahlungsrechnung", labelEn: "Cumulative advance invoice", defaultTypeCode: "326", alternativeTypeCodes: ["875"], requiresPrecedingInvoice: true },
+  invoice: { labelDe: "Rechnung", labelEn: "Invoice", defaultTypeCode: "380", alternativeTypeCodes: [], expectsPrecedingInvoice: false },
+  partial: { labelDe: "Abschlagsrechnung", labelEn: "Interim invoice", defaultTypeCode: "326", alternativeTypeCodes: ["875"], expectsPrecedingInvoice: false },
+  final: { labelDe: "Schlussrechnung", labelEn: "Final invoice", defaultTypeCode: "380", alternativeTypeCodes: ["877"], expectsPrecedingInvoice: true },
+  creditOrCancellation: { labelDe: "Gutschrift / Stornorechnung", labelEn: "Credit note / cancellation", defaultTypeCode: "381", alternativeTypeCodes: ["384"], expectsPrecedingInvoice: true },
+  cumulativePartial: { labelDe: "Kumulative Anzahlungsrechnung", labelEn: "Cumulative advance invoice", defaultTypeCode: "326", alternativeTypeCodes: ["875"], expectsPrecedingInvoice: true },
 };
 
 /** BR-DE-17: type codes allowed in XRechnung. */

@@ -5,7 +5,9 @@ import { colIndex, excelDate, type Cell, type Sheet, type Workbook } from "./xls
  * Reads finance's invoice workbook (layout documented in docs/field-mapping.md).
  * Values are found by their German labels, not by fixed cells, so rows can move.
  */
-export interface ReadResult { invoice: Invoice; issues: Issue[] }
+export interface Deduction { description: string; number?: string; issueDate?: string }
+/** The invoice, notes on what was read, and the deduction rows (earlier invoices), whose numbers the user can complete. */
+export interface ReadResult { invoice: Invoice; issues: Issue[]; deductions: Deduction[]; /** "Zahlbar innerhalb von 15 Tagen" → 15 */ paymentTermDays?: number }
 
 const str = (c: Cell | undefined) => (typeof c?.value === "string" ? c.value.trim() : typeof c?.value === "number" ? String(c.value) : "");
 const num = (c: Cell | undefined): number | undefined => {
@@ -120,7 +122,7 @@ export function readFinanceWorkbook(wb: Workbook): ReadResult {
 
   // Lines
   const lines: InvoiceLine[] = [];
-  const preceding: PrecedingInvoice[] = [];
+  const deductions: Deduction[] = [];
   let net: number | undefined;
   let vat: { category: VatCategory; rate: number } = { category: "S", rate: 19 };
   let gross: number | undefined;
@@ -180,7 +182,6 @@ export function readFinanceWorkbook(wb: Workbook): ReadResult {
 
     // 2. After the subtotal: deductions of earlier invoices ("abzgl. …"), surcharges, then the total
     let deducting = false;
-    let missingRefs = false;
     if (isTotal(str(labelOf(r)))) net = amountOf(r);
     else for (r = r + 1; r <= lastRow; r++) {
       const t = str(labelOf(r));
@@ -193,8 +194,8 @@ export function readFinanceWorkbook(wb: Workbook): ReadResult {
         add(r, -1, /^abz/i.test(t) ? t : `abzgl. ${t}`);
         counts.deductions++;
         const n = /(?:Nr\.?|Nummer|Rechnungsnummer)\s*:?\s*([A-Za-z0-9][\w/-]*)/i.exec(t)?.[1];
-        if (n) preceding.push({ number: n, ...(deDate(/vom\s+([\d.]+)/i.exec(t)?.[1] ?? "") ? { issueDate: deDate(/vom\s+([\d.]+)/i.exec(t)![1]!)! } : {}) });
-        else missingRefs = true;
+        const d = deDate(/vom\s+([\d.]+)/i.exec(t)?.[1] ?? "");
+        deductions.push({ description: t, ...(n ? { number: n } : {}), ...(d ? { issueDate: d } : {}) });
       } else {
         add(r, 1, t);
         counts.surcharges++;
@@ -212,9 +213,6 @@ export function readFinanceWorkbook(wb: Workbook): ReadResult {
     }
     if (net !== undefined && toCents(net) !== sumCents())
       issue("warning", "EXCEL-TOTAL", "BT-109", `The lines add up to ${(sumCents() / 100).toFixed(2)}, but the Excel total is ${net.toFixed(2)}.`);
-    if (missingRefs)
-      issue("warning", "EXCEL-REFS", "BG-3",
-        'The rows that deduct earlier invoices name no invoice number. Add it to the row text, e.g. "Teilrechnung 1 (Nr. 25101 vom 15.11.2025)".');
     issue("info", "EXCEL-READ", "BG-25",
       `Read ${counts.positions} position(s)${counts.deductions ? `, ${counts.deductions} deduction(s) of earlier invoices` : ""}${counts.surcharges ? `, ${counts.surcharges} surcharge(s)` : ""} from sheet "${sheet.name}".`);
   }
@@ -241,7 +239,7 @@ export function readFinanceWorkbook(wb: Workbook): ReadResult {
     currency: "EUR",
     seller,
     buyer,
-    precedingInvoices: preceding,
+    precedingInvoices: precedingFrom(deductions),
     lines,
     payment: { iban, ...(bic ? { bic } : {}) },
     notes: subject.length ? [`Betreff: ${subject.join(" – ")}`] : [],
@@ -253,8 +251,12 @@ export function readFinanceWorkbook(wb: Workbook): ReadResult {
     ...(total !== undefined ? { expectedGrossTotal: toCents(total) } : {}),
   };
   if (/Leitweg/i.test(allText) && buyerReference && /^\d{2,12}-/.test(buyerReference)) invoice.buyerIsPublicSector = true;
-  return { invoice, issues };
+  return { invoice, issues, deductions, ...(termDays && !dueText ? { paymentTermDays: Number(termDays) } : {}) };
 }
+
+/** Deductions with an invoice number → BG-3 references. */
+export const precedingFrom = (deductions: Deduction[]): PrecedingInvoice[] =>
+  deductions.filter((d) => d.number?.trim()).map((d) => ({ number: d.number!.trim(), ...(d.issueDate ? { issueDate: d.issueDate } : {}) }));
 
 /** Address block lines → party. Recognises "z. Hd.", "E-Mail:", postcode + city and a country line. */
 function party(lines: string[]): Party {

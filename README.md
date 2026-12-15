@@ -19,11 +19,14 @@ What the Excel file needs depends on the file you generate: **XRechnung** (XML) 
 | Invoice date | 2027-01-15 | Yes | Yes |
 | Service period (from – to) or delivery date | 2026-12-01 – 2026-12-31 | Yes | Yes |
 | Customer reference (Leitweg-ID for public-sector customers) | PO-4711 | Yes | No |
-| Earlier invoice number and date | 2026-0042, 2026-11-15 | Some types¹ | Some types¹ |
+| Earlier invoice number and date | 2026-0042, 2026-11-15 | No¹ | No¹ |
 | Due date | 2027-02-14 | No | No |
 | Total incl. VAT, to cross-check the app's calculation | 15,731.80 | No | No |
 
-¹ Schlussrechnung, Gutschrift / Stornorechnung and Kumulative Anzahlungsrechnung.
+¹ Recommended for Schlussrechnung, Gutschrift / Stornorechnung and Kumulative Anzahlungsrechnung. The app warns if missing.
+
+Anything missing from the file can be typed into the app: the invoice date, customer reference, both invoice
+emails and the earlier invoice numbers. Our invoice email is remembered on the PC.
 
 **Seller (us)**
 

@@ -1,5 +1,6 @@
-import { computeTotals, formatCents, hasBlockingIssues, KINDS, sampleInvoice, toXRechnungUbl, toZugferdCii, typeCodeOf, validate, type Invoice, type Issue } from "@einvoice/core";
-import { readInvoiceXlsx } from "@einvoice/excel";
+import { hasBlockingIssues, sampleInvoice, toXRechnungUbl, toZugferdCii, validate, type Invoice, type Issue } from "@einvoice/core";
+import { readInvoiceXlsx, type Deduction } from "@einvoice/excel";
+import { rememberedSellerEmail, rememberSellerEmail, renderFields } from "./fields";
 import { setupInstallButton, setupUpdates } from "./pwa";
 import { loadLogo, setupLogoPicker } from "./logo";
 import fontRegularUrl from "@einvoice/pdf/assets/Inter_400Regular.ttf?url";
@@ -12,34 +13,46 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 $("version").textContent = __APP_VERSION__;
 
 let current: Invoice | undefined;
+let readIssues: Issue[] = [];
+let refreshFields = () => {};
 
-function render(inv: Invoice, readIssues: Issue[] = []) {
+/** Shows an invoice (from Excel or the sample) with its field list, then runs the checks. */
+function load(inv: Invoice, read: { issues?: Issue[]; deductions?: Deduction[]; paymentTermDays?: number } = {}) {
+  if (!inv.seller.email) {
+    const remembered = rememberedSellerEmail();
+    if (remembered) { inv.seller.email = remembered; inv.seller.contactEmail = remembered; }
+  }
   current = inv;
-  const t = computeTotals(inv);
-  const facts: [string, string][] = [
-    ["Type", `${KINDS[inv.kind].labelDe} (${typeCodeOf(inv)})`],
-    ["Number", inv.number],
-    ["Date", inv.issueDate],
-    ["Customer", inv.buyer.name],
-    ["Net", `${formatCents(t.taxExclusive)} ${inv.currency}`],
-    ["VAT", `${formatCents(t.tax)} ${inv.currency}`],
-    ["Total due", `${formatCents(t.payable)} ${inv.currency}`],
-  ];
-  $("facts").replaceChildren(...facts.flatMap(([k, v]) => [el("dt", k), el("dd", v)]));
+  readIssues = read.issues ?? [];
+  refreshFields = renderFields($("fields"), {
+    inv,
+    deductions: read.deductions ?? [],
+    ...(read.paymentTermDays !== undefined ? { paymentTermDays: read.paymentTermDays } : {}),
+    changed: update,
+  });
   $("summary").hidden = false;
+  update();
+}
 
-  const xr = validate(inv, "xrechnung");
-  const zf = validate(inv, "zugferd");
+/** Re-runs the checks after a change and enables the buttons that have no blocking issue. */
+function update() {
+  if (!current) return;
+  refreshFields();
+  const xr = validate(current, "xrechnung");
+  const zf = validate(current, "zugferd");
   const all = dedupe([...readIssues, ...zf, ...xr.map((i) => ({ ...i, message: `XRechnung: ${i.message}` }))]);
   $("issues").replaceChildren(...(all.length ? all.map(issueItem) : [el("li", "No issues found.")]));
   $("checks").hidden = false;
 
-  ($("btn-xr") as HTMLButtonElement).disabled = hasBlockingIssues([...readIssues, ...xr]);
-  ($("btn-zf") as HTMLButtonElement).disabled = hasBlockingIssues([...readIssues, ...zf]);
+  const xrBlocked = hasBlockingIssues([...readIssues, ...xr]);
+  const zfBlocked = hasBlockingIssues([...readIssues, ...zf]);
+  ($("btn-xr") as HTMLButtonElement).disabled = xrBlocked;
+  ($("btn-zf") as HTMLButtonElement).disabled = zfBlocked;
   const status = $("status");
-  const blocked = hasBlockingIssues([...readIssues, ...zf]);
-  status.className = `status ${blocked ? "bad" : "ok"}`;
-  status.textContent = blocked ? "Fix the red items before generating." : "All required EN 16931 fields are present.";
+  status.className = `status ${zfBlocked ? "bad" : "ok"}`;
+  status.textContent = zfBlocked ? "Fill in or fix the red items before generating."
+    : xrBlocked ? "ZUGFeRD is ready. XRechnung needs the red items filled in."
+    : "Ready. All required fields are present.";
 }
 
 function dedupe(issues: Issue[]) {
@@ -67,7 +80,7 @@ function el(tag: string, text: string) {
   return e;
 }
 
-$("sample").addEventListener("click", () => render(sampleInvoice));
+$("sample").addEventListener("click", () => load(structuredClone(sampleInvoice)));
 
 /** Saves a file through the browser. Created on this computer; nothing is uploaded. */
 function download(content: string | Uint8Array, filename: string, type: string) {
@@ -81,6 +94,7 @@ function download(content: string | Uint8Array, filename: string, type: string) 
 
 $("btn-xr").addEventListener("click", () => {
   if (!current) return;
+  rememberSellerEmail(current.seller.email);
   download(toXRechnungUbl(current), `XRechnung_${current.number}.xml`, "application/xml");
   $("status").className = "status ok";
   $("status").textContent = `Saved XRechnung_${current.number}.xml`;
@@ -90,6 +104,7 @@ const bytes = async (url: string) => new Uint8Array(await (await fetch(url)).arr
 $("btn-zf").addEventListener("click", async () => {
   if (!current) return;
   const inv = current;
+  rememberSellerEmail(inv.seller.email);
   const status = $("status");
   status.className = "status";
   status.textContent = "Creating PDF…";
@@ -118,8 +133,8 @@ const onFile = async (f: File | undefined) => {
   if (!f) return;
   const status = $("status");
   try {
-    const { invoice, issues } = readInvoiceXlsx(new Uint8Array(await f.arrayBuffer()));
-    render(invoice, issues);
+    const { invoice, ...read } = readInvoiceXlsx(new Uint8Array(await f.arrayBuffer()));
+    load(invoice, read);
   } catch (e) {
     current = undefined;
     $("summary").hidden = $("checks").hidden = true;

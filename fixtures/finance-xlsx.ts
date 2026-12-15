@@ -71,27 +71,37 @@ const tail = (row: number): Record<string, Value> => ({
   [`A${row + 8}`]: "Max Mustermann, Partner, Architekt",
 });
 
-/** Teilrechnung 03: positions to date, minus Teilrechnung 1 and 2, plus 5 % Nebenkosten. Reverse charge. */
-export const teilrechnungXlsx = () =>
-  buildXlsx([{
-    name: "Rechnung",
-    footer,
-    cells: {
-      ...head("27003", "Teilrechnung 03"),
-      A16: "1. Grundlagenermittlung", F16: 2000,
-      A17: "2. Vorentwurf", F17: 50000,
-      A18: "davon:",
-      A19: "Studie A", F19: 6000,
-      A20: "Studie B", F20: 4000,
-      A21: "3. Entwurf", F21: 20000,
-      A22: "4. Besprechungen", F22: 10000,
-      A24: "Zwischensumme", F24: { f: "SUM(F16,F17,F21,F22,F23)", v: 82000 },
-      A25: "abzgl. Zahlungen vorherige Teilrechnungen",
-      A26: "Teilrechnung 1 (Nr. 26045 vom 15.11.2026)", F26: 30000,
-      A27: "Teilrechnung 2 (Nr. 26071 vom 15.12.2026)", F27: 25000,
-      A28: "Zwischensumme", F28: { f: "F24-SUM(F26:F27)", v: 27000 },
-      A29: "Nebenkosten", E29: 0.05, F29: { f: "F28*0.05", v: 1350 },
-      A30: "Summe", F30: { f: "SUM(F28:F29)", v: 28350 },
-      ...tail(35),
-    },
-  }, { name: "Anlage", cells: { A1: "Beispielquartier Musterallee | Musterstadt" } }]);
+/**
+ * Teilrechnung 03: positions to date, minus Teilrechnung 1 and 2, plus 5 % Nebenkosten. Reverse charge.
+ * `asFinanceHasIt: true` leaves out what finance's current file does not contain: the two emails, the customer
+ * reference and the earlier invoice numbers.
+ */
+export const teilrechnungXlsx = ({ asFinanceHasIt = false } = {}) => {
+  const cells: Record<string, Value> = {
+    ...head("27003", "Teilrechnung 03"),
+    A16: "1. Grundlagenermittlung", F16: 2000,
+    A17: "2. Vorentwurf", F17: 50000,
+    A18: "davon:",
+    A19: "Studie A", F19: 6000,
+    A20: "Studie B", F20: 4000,
+    A21: "3. Entwurf", F21: 20000,
+    A22: "4. Besprechungen", F22: 10000,
+    A24: "Zwischensumme", F24: { f: "SUM(F16,F17,F21,F22,F23)", v: 82000 },
+    A25: "abzgl. Zahlungen vorherige Teilrechnungen",
+    A26: "Teilrechnung 1 (Nr. 26045 vom 15.11.2026)", F26: 30000,
+    A27: "Teilrechnung 2 (Nr. 26071 vom 15.12.2026)", F27: 25000,
+    A28: "Zwischensumme", F28: { f: "F24-SUM(F26:F27)", v: 27000 },
+    A29: "Nebenkosten", E29: 0.05, F29: { f: "F28*0.05", v: 1350 },
+    A30: "Summe", F30: { f: "SUM(F28:F29)", v: 28350 },
+    ...tail(35),
+  };
+  if (asFinanceHasIt) {
+    for (const ref of ["A8", "D8", "A10", "D10"]) delete cells[ref];
+    cells.A26 = "Teilrechnung 1";
+    cells.A27 = "Teilrechnung 2";
+  }
+  return buildXlsx([
+    { name: "Rechnung", footer, cells },
+    { name: "Anlage", cells: { A1: "Beispielquartier Musterallee | Musterstadt" } },
+  ]);
+};
