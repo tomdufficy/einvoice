@@ -13,7 +13,7 @@ export interface PdfAssets {
   fontBold: Uint8Array;
   /** sRGB ICC profile, used as the PDF/A output intent. */
   iccProfile: Uint8Array;
-  /** Optional company logo (PNG or JPEG), chosen once per PC. Never stored in the repo. */
+  /** Optional company logo (PNG or JPEG, sRGB), chosen once per PC. Never stored in the repo. Fills the logo box. */
   logo?: { bytes: Uint8Array; type: "png" | "jpg" };
 }
 
@@ -225,7 +225,7 @@ function drawInvoice(doc: PDFDocument, inv: Invoice, regular: PDFFont, bold: PDF
 
   // Logo (top left) and seller (top right)
   if (logo) {
-    const s = Math.min(150 / logo.width, 48 / logo.height, 1);
+    const s = Math.min(150 / logo.width, 48 / logo.height); // fill the 150 × 48 pt box, keeping proportions
     c.page.drawImage(logo, { x: M, y: c.y - logo.height * s, width: logo.width * s, height: logo.height * s });
   }
   const seller = inv.seller;
