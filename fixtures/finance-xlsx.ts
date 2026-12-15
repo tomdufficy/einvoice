@@ -41,7 +41,7 @@ export function buildXlsx(sheets: SheetSpec[]): Uint8Array {
   return zipSync(files);
 }
 
-const footer = '&L&"Arial,Regular"&9T: +45 11 22 33 44\nwww.muster-planung.example&C&9Seite &P von &N';
+const footer = '&L&"Arial,Regular"&9T: +45 11 22 33 44\nwww.muster-beratung.example&C&9Seite &P von &N';
 
 /** Seller and customer block, as in finance's file. The E-Mail lines and "Ihre Referenz" are what XRechnung needs on top. */
 const head = (number: string, subject: string): Record<string, Value> => ({
@@ -49,11 +49,11 @@ const head = (number: string, subject: string): Record<string, Value> => ({
   D1: "Beratungsleistungen",
   F1: `Rechnungsnummer:      ${number}`,
   D3: "Adresse",
-  A4: "Muster Planung ApS", D4: "Beispiel Stadtentwicklung GmbH ",
+  A4: "Muster Beratung ApS", D4: "Beispiel Kunde GmbH ",
   A5: "Eksempelvej 1", D5: "z. Hd.",
   A6: "1000 Eksempelby", D6: "Musterstraße 1",
   A7: "Dänemark", D7: "12345 Musterstadt",
-  A8: "E-Mail: rechnung@muster-planung.example", D8: "E-Mail: eingangsrechnung@beispiel-stadt.example",
+  A8: "E-Mail: rechnung@muster-beratung.example", D8: "E-Mail: eingangsrechnung@beispiel-kunde.example",
   A10: "Ihre Referenz:", D10: "BV-2025-17",
   A11: "Betreff:", D11: "Beratungsleistungen ",
   D12: subject,
@@ -62,8 +62,8 @@ const head = (number: string, subject: string): Record<string, Value> => ({
 });
 const tail = (row: number): Record<string, Value> => ({
   [`A${row}`]: "Die Rechnung unterliegt dem Reverse-Charge-Verfahren.",
-  [`A${row + 1}`]: "Umsatzsteuer-Identifikationsnummer (USt.-IdNr.) der Beispiel Stadtentwicklung GmbH: DE123456789",
-  [`A${row + 2}`]: "Umsatzsteuer-Identifikationsnummer (USt.-IdNr.) Muster Planung ApS: DK-12345674",
+  [`A${row + 1}`]: "Umsatzsteuer-Identifikationsnummer (USt.-IdNr.) der Beispiel Kunde GmbH: DE123456789",
+  [`A${row + 2}`]: "Umsatzsteuer-Identifikationsnummer (USt.-IdNr.) Muster Beratung ApS: DK-12345674",
   [`A${row + 3}`]: "IBAN", [`D${row + 3}`]: "DK50 0040 0440 1162 43",
   [`A${row + 4}`]: "SWIFT Address", [`D${row + 4}`]: "MUSTDKKK",
   [`A${row + 5}`]: "Zahlbar innerhalb von", [`D${row + 5}`]: "15 Tagen",
