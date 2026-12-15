@@ -45,14 +45,11 @@ What the Excel file needs depends on the file you generate: **XRechnung** (XML) 
 | Invoice email | eingangsrechnung@beispiel-bau.example | Yes | No |
 | VAT ID | DE888888888 | No | No |
 
-**Lines**: one row per item. All five columns are required for both formats.
+**Lines**: one row per position with its amount, below a `Leistungsposition` / `Honorar` header.
+Earlier Teilrechnungen are deducted in rows after `abzgl. …`; surcharges such as Nebenkosten follow.
 
-| Description | Quantity | Unit | Unit price (net) | VAT rate |
-|---|---|---|---|---|
-| Entwurfsplanung, LPH 3 | 1 | lump sum | 12,500.00 | 19% |
-| Projektbesprechung | 6 | hour | 120.00 | 19% |
-
-The app calculates net, VAT and totals from the lines.
+The app calculates net, VAT and totals from the lines. [docs/field-mapping.md](docs/field-mapping.md) shows
+how the app finds each value in finance's file.
 
 ## Develop
 

@@ -9,6 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@einvoice/core": "*"
+    "@einvoice/core": "*",
+    "@einvoice/excel": "*",
+    "@einvoice/pdf": "*"
   }
 }

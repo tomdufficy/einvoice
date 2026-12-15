@@ -1,4 +1,5 @@
 import { computeTotals, formatCents, hasBlockingIssues, KINDS, sampleInvoice, toXRechnungUbl, toZugferdCii, typeCodeOf, validate, type Invoice, type Issue } from "@einvoice/core";
+import { readInvoiceXlsx } from "@einvoice/excel";
 import { setupInstallButton, setupUpdates } from "./pwa";
 import { loadLogo, setupLogoPicker } from "./logo";
 import fontRegularUrl from "@einvoice/pdf/assets/Inter_400Regular.ttf?url";
@@ -12,7 +13,7 @@ $("version").textContent = __APP_VERSION__;
 
 let current: Invoice | undefined;
 
-function render(inv: Invoice) {
+function render(inv: Invoice, readIssues: Issue[] = []) {
   current = inv;
   const t = computeTotals(inv);
   const facts: [string, string][] = [
@@ -29,14 +30,14 @@ function render(inv: Invoice) {
 
   const xr = validate(inv, "xrechnung");
   const zf = validate(inv, "zugferd");
-  const all = dedupe([...zf, ...xr.map((i) => ({ ...i, message: `XRechnung: ${i.message}` }))]);
+  const all = dedupe([...readIssues, ...zf, ...xr.map((i) => ({ ...i, message: `XRechnung: ${i.message}` }))]);
   $("issues").replaceChildren(...(all.length ? all.map(issueItem) : [el("li", "No issues found.")]));
   $("checks").hidden = false;
 
-  ($("btn-xr") as HTMLButtonElement).disabled = hasBlockingIssues(xr);
-  ($("btn-zf") as HTMLButtonElement).disabled = hasBlockingIssues(zf);
+  ($("btn-xr") as HTMLButtonElement).disabled = hasBlockingIssues([...readIssues, ...xr]);
+  ($("btn-zf") as HTMLButtonElement).disabled = hasBlockingIssues([...readIssues, ...zf]);
   const status = $("status");
-  const blocked = hasBlockingIssues(zf);
+  const blocked = hasBlockingIssues([...readIssues, ...zf]);
   status.className = `status ${blocked ? "bad" : "ok"}`;
   status.textContent = blocked ? "Fix the red items before generating." : "All required EN 16931 fields are present.";
 }
@@ -113,15 +114,28 @@ $("btn-zf").addEventListener("click", async () => {
 setupLogoPicker();
 
 const drop = $("drop");
-const onFile = (f: File | undefined) => {
+const onFile = async (f: File | undefined) => {
   if (!f) return;
-  $("status").className = "status";
-  $("status").textContent = `Reading Excel (${f.name}) is not implemented yet. Try the sample invoice for now.`;
+  const status = $("status");
+  try {
+    const { invoice, issues } = readInvoiceXlsx(new Uint8Array(await f.arrayBuffer()));
+    render(invoice, issues);
+  } catch (e) {
+    current = undefined;
+    $("summary").hidden = $("checks").hidden = true;
+    ($("btn-xr") as HTMLButtonElement).disabled = ($("btn-zf") as HTMLButtonElement).disabled = true;
+    status.className = "status bad";
+    status.textContent = `Couldn't read ${f.name}: ${e instanceof Error ? e.message : String(e)}`;
+  }
 };
-($("file") as HTMLInputElement).addEventListener("change", (e) => onFile((e.target as HTMLInputElement).files?.[0]));
+($("file") as HTMLInputElement).addEventListener("change", (e) => {
+  const input = e.target as HTMLInputElement;
+  void onFile(input.files?.[0]);
+  input.value = "";
+});
 drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("over"); });
 drop.addEventListener("dragleave", () => drop.classList.remove("over"));
-drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); onFile(e.dataTransfer?.files[0]); });
+drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove("over"); void onFile(e.dataTransfer?.files[0]); });
 
 setupUpdates((apply) => {
   $("update").hidden = false;
