@@ -2,6 +2,7 @@ import type { Invoice } from "./model";
 import { KINDS, XRECHNUNG_TYPE_CODES } from "./codes";
 import { computeTotals } from "./totals";
 import { formatCents } from "./money";
+import { unprintableText } from "./pdf-charset";
 
 export type Severity = "error" | "warning" | "info";
 export type Target = "xrechnung" | "zugferd";
@@ -84,6 +85,15 @@ export function validate(inv: Invoice, target: Target): Issue[] {
   }
   if (inv.buyerIsPublicSector && !inv.buyerReference?.trim())
     err("LEITWEG-ID", "BT-10", "Public-sector client: the Leitweg-ID is required.", "Öffentlicher Auftraggeber: Die Leitweg-ID ist Pflicht.");
+
+  // The PDF fonts hold Western and Central European characters. Others print as "?" on the PDF; the XML keeps them.
+  if (target === "zugferd")
+    for (const u of unprintableText(inv)) {
+      const list = u.chars.slice(0, 8).join(" ");
+      warn("PDF-CHARS", u.field,
+        `Some characters can't be shown on the PDF and print as "?": ${list}. The embedded XML keeps them exactly.`,
+        `Einige Zeichen können im PDF nicht dargestellt werden und erscheinen als „?“: ${list}. Die eingebettete XML-Datei enthält sie unverändert.`);
+    }
 
   // Delivery date or service period
   if (!inv.deliveryDate && !inv.servicePeriod)

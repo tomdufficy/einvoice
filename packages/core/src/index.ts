@@ -6,3 +6,4 @@ export * from "./validate";
 export * from "./writers";
 export { sampleInvoice } from "./sample";
 export { invoiceFileName } from "./filename";
+export { pdfCanShow, unprintableText } from "./pdf-charset";

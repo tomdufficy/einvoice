@@ -89,3 +89,19 @@ describe("file name", () => {
     expect(invoiceFileName(inv)).toBe(`Stornorechnung_${inv.number}_${"A".repeat(40)}`);
   });
 });
+
+describe("PDF characters", () => {
+  it("accepts German, Danish and other European letters", () => {
+    const inv = structuredClone(sampleInvoice);
+    inv.buyer.name = "Øresund Ærø Åbenrå · Łódź Šťastný Straße ẞ – „Zitat“ € §";
+    expect(validate(inv, "zugferd").map((i) => i.rule)).not.toContain("PDF-CHARS");
+  });
+  it("warns about characters the PDF fonts lack, naming the field", () => {
+    const inv = structuredClone(sampleInvoice);
+    inv.lines[0]!.description = "Beratung 中文 😀";
+    const w = validate(inv, "zugferd").find((i) => i.rule === "PDF-CHARS");
+    expect(w).toMatchObject({ severity: "warning", field: "BT-153" });
+    expect(w!.message).toContain("中 文 😀");
+    expect(validate(inv, "xrechnung").map((i) => i.rule)).not.toContain("PDF-CHARS");
+  });
+});
