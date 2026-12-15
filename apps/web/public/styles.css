@@ -80,7 +80,11 @@ button.small { padding: 6px 14px; font-size: 14px; }
 [hidden] { display: none !important; }
 
 /* Logo picker */
-.logo-row { display: flex; align-items: center; gap: 12px; font-size: 14px; }
+.logo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 14px; }
+.logo-note:empty { display: none; }
+.logo-note { flex-basis: 100%; }
+.logo-note.warn { color: var(--warn); }
+.logo-note.bad { color: var(--err); }
 .logo-row img { height: 24px; max-width: 96px; object-fit: contain; }
 
 /* Field list under "Invoice" */

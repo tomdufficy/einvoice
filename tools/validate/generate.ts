@@ -37,6 +37,11 @@ const inv = cases["rechnung"]!;
 writeFileSync(new URL("zugferd/rechnung-mit-logo.pdf", out), await buildZugferdPdf(inv, toZugferdCii(inv), { ...assets, logo }));
 console.log("wrote rechnung-mit-logo");
 
+// A logo as the app's logo clean-up saves it (a synthetic CMYK JPEG redrawn by the browser as an sRGB PNG), filling the box.
+const cleaned = { type: "png" as const, bytes: new Uint8Array(readFileSync(new URL("../../fixtures/logo-cleaned.png", import.meta.url))) };
+writeFileSync(new URL("zugferd/rechnung-mit-logo-bereinigt.pdf", out), await buildZugferdPdf(inv, toZugferdCii(inv), { ...assets, logo: cleaned }));
+console.log("wrote rechnung-mit-logo-bereinigt");
+
 // One PDF with awkward text (control characters, emoji, other scripts, many lines) to check it stays PDF/A-3 valid.
 const odd = "Zeile\u0001mit\u0007Steuerzeichen\tTab 😀 中文 Ω “Anführung” – " + "sehr lange Beschreibung ".repeat(30);
 const stress = { ...inv, number: "2027-9999", notes: [odd],
