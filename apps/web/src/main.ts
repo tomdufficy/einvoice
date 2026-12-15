@@ -1,4 +1,4 @@
-import { hasBlockingIssues, sampleInvoice, toXRechnungUbl, toZugferdCii, validate, type Invoice, type Issue } from "@einvoice/core";
+import { hasBlockingIssues, invoiceFileName, sampleInvoice, toXRechnungUbl, toZugferdCii, validate, type Invoice, type Issue } from "@einvoice/core";
 import { readInvoiceXlsx, ReadError, type Deduction } from "@einvoice/excel";
 import { setupLangSwitch, t } from "./i18n";
 import { rememberedSellerEmail, rememberSellerEmail, renderFields, type FieldContext } from "./fields";
@@ -105,9 +105,10 @@ function download(content: string | Uint8Array, filename: string, type: string) 
 $("btn-xr").addEventListener("click", () => {
   if (!current) return;
   rememberSellerEmail(current.seller.email);
-  download(toXRechnungUbl(current), `XRechnung_${current.number}.xml`, "application/xml");
+  const name = `${invoiceFileName(current)}.xml`;
+  download(toXRechnungUbl(current), name, "application/xml");
   $("status").className = "status ok";
-  $("status").textContent = t("Saved ", "Gespeichert: ") + `XRechnung_${current.number}.xml`;
+  $("status").textContent = t("Saved ", "Gespeichert: ") + name;
 });
 const bytes = async (url: string) => new Uint8Array(await (await fetch(url)).arrayBuffer());
 
@@ -127,9 +128,10 @@ $("btn-zf").addEventListener("click", async () => {
       iccProfile: await bytes(iccUrl),
       ...(logo ? { logo } : {}),
     });
-    download(pdf, `ZUGFeRD_${inv.number}.pdf`, "application/pdf");
+    const name = `${invoiceFileName(inv)}.pdf`;
+    download(pdf, name, "application/pdf");
     status.className = "status ok";
-    status.textContent = t("Saved ", "Gespeichert: ") + `ZUGFeRD_${inv.number}.pdf`;
+    status.textContent = t("Saved ", "Gespeichert: ") + name;
   } catch (e) {
     status.className = "status bad";
     status.textContent = t("Couldn't create the PDF: ", "Das PDF konnte nicht erstellt werden: ") + (e instanceof Error ? e.message : String(e));
