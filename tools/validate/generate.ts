@@ -1,9 +1,14 @@
 // Writes, per test case, an XRechnung file to out/xrechnung/ and a ZUGFeRD PDF to out/zugferd/.
 // Run with: npx vite-node tools/validate/generate.ts
+// Plus one case read from a made-up workbook in finance's Excel layout, so the reader is checked end to end.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { cases } from "../../fixtures/cases";
+import { cases as modelCases } from "../../fixtures/cases";
+import { teilrechnungXlsx } from "../../fixtures/finance-xlsx";
+import { readInvoiceXlsx } from "../../packages/excel/src";
 import { hasBlockingIssues, toXRechnungUbl, toZugferdCii, validate } from "../../packages/core/src";
 import { buildZugferdPdf } from "../../packages/pdf/src";
+
+const cases = { ...modelCases, "teilrechnung-aus-excel": readInvoiceXlsx(teilrechnungXlsx()).invoice };
 
 const out = new URL("./out/", import.meta.url);
 rmSync(out, { recursive: true, force: true });

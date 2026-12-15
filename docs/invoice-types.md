@@ -15,5 +15,8 @@ Cumulative advance invoices are a known gap in EN 16931, so the app warns on the
 
 ## Deducting earlier invoices (Schlussrechnung, cumulative)
 
-Finance decides how earlier Abschlagsrechnungen are deducted. This will be filled in from their example
-Excel template.
+Finance's file lists the work done to date, then subtracts the net amounts of earlier Teilrechnungen
+("abzgl. Zahlungen vorherige Teilrechnungen"), then adds Nebenkosten. The app keeps that: each earlier
+invoice becomes a **negative line** (quantity −1), so VAT is calculated on the amount after the deductions,
+exactly as on the sheet. A Teilrechnung with deductions is a Kumulative Anzahlungsrechnung; one without is
+an Abschlagsrechnung.
