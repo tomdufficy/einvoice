@@ -3,13 +3,16 @@
 The codes come from UNTDID 1001. For XRechnung, rule BR-DE-17 allows only:
 326, 380, 384, 389, 381, 875, 876, 877.
 
-| Finance's name | Kind (code) | Default BT-3 | Alternatives | Needs reference to earlier invoice (BG-3) |
+| Finance's name | Kind (code) | Default BT-3 | Alternatives | Reference to earlier invoice (BG-3) |
 |---|---|---|---|---|
 | Rechnung | `invoice` | 380 | – | no |
 | Abschlagsrechnung | `partial` | 326 | 875 (construction) | no |
-| Schlussrechnung | `final` | 380 | 877 (construction) | yes, all earlier interim invoices |
-| Gutschrift / Stornorechnung | `creditOrCancellation` | 381 | 384 (corrected invoice) | yes |
-| Kumulative Anzahlungsrechnung | `cumulativePartial` | 326 | 875 | yes, earlier ones |
+| Schlussrechnung | `final` | 380 | 877 (construction) | recommended: all earlier interim invoices |
+| Gutschrift / Stornorechnung | `creditOrCancellation` | 381 | 384 (corrected invoice) | recommended: the original invoice |
+| Kumulative Anzahlungsrechnung | `cumulativePartial` | 326 | 875 | recommended: the earlier ones |
+
+The reference to earlier invoices is optional in EN 16931, XRechnung and ZUGFeRD, so the app only warns when it
+is missing. It helps the customer match the invoice to the ones it refers to.
 
 Cumulative advance invoices are a known gap in EN 16931, so the app warns on them.
 

@@ -36,7 +36,7 @@
       <h2 class="eyebrow">How it works</h2>
       <ol class="steps">
         <li><strong>Add your Excel file.</strong> Drag and drop it onto the app, or click the box to choose it.</li>
-        <li><strong>Check.</strong> The app reads the invoice and checks it against the EN 16931 rules. Problems are listed with the field they concern.</li>
+        <li><strong>Check.</strong> Under Invoice, the app lists every value it found in the file. Green is found, red is missing and required, orange is missing and recommended. Type anything missing into its box. Our invoice email is remembered on this computer.</li>
         <li><strong>Generate</strong> an XRechnung XML file, a ZUGFeRD PDF, or both. They are built from the same data, so they always match.</li>
         <li><strong>Send</strong> the file to the customer as you send invoices today.</li>
       </ol>
@@ -83,9 +83,9 @@
         <tbody>
           <tr><td>Invoice number / date / names / country missing</td><td>Fill in the field in the Excel file.</td></tr>
           <tr><td>Calculated total does not match the Excel total</td><td>Check quantities, prices and VAT rates in the lines. The app recalculates everything in whole cents.</td></tr>
-          <tr><td>Must reference the earlier invoice(s)</td><td>Enter the number and date of the invoice(s) this one relates to.</td></tr>
-          <tr><td>XRechnung needs a buyer reference</td><td>Enter the customer's reference. For public-sector customers this is their Leitweg-ID.</td></tr>
-          <tr><td>XRechnung needs a seller contact / electronic address</td><td>Fill in contact name, phone and email for us and the customer's invoice email.</td></tr>
+          <tr><td>No earlier invoice is referenced</td><td>Recommended: type the number and date of the earlier invoice(s) under Earlier invoices.</td></tr>
+          <tr><td>XRechnung needs a buyer reference</td><td>Type the customer's reference under Invoice. For public-sector customers this is their Leitweg-ID.</td></tr>
+          <tr><td>XRechnung needs a seller contact / electronic address</td><td>Type our invoice email and the customer's under Our company and Customer.</td></tr>
           <tr><td>Standard-rated VAT needs a rate above 0%</td><td>Check the VAT rate on that line (normally 19%).</td></tr>
           <tr><td>The IBAN is not valid</td><td>Check the bank details for typos.</td></tr>
           <tr><td>No delivery date or service period</td><td>Enter when the service was performed.</td></tr>

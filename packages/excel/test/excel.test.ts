@@ -41,6 +41,8 @@ describe("finance's invoice layout", () => {
       name: "Beispiel Stadtentwicklung GmbH", vatId: "DE123456789", email: "eingangsrechnung@beispiel-stadt.example",
       address: { street: "Musterstraße 1", postcode: "12345", city: "Musterstadt", countryCode: "DE" },
     });
+    expect(readInvoiceXlsx(teilrechnungXlsx()).paymentTermDays).toBe(15);
+    expect(readInvoiceXlsx(teilrechnungXlsx()).deductions.map((d) => d.number)).toEqual(["26045", "26071"]);
     expect(inv.precedingInvoices).toEqual([
       { number: "26045", issueDate: "2026-11-15" },
       { number: "26071", issueDate: "2026-12-15" },
@@ -68,14 +70,23 @@ describe("finance's invoice layout", () => {
     expect(hasBlockingIssues(validate(inv, "xrechnung"))).toBe(false);
   });
 
-  it("asks for invoice numbers when deduction rows name none", () => {
+  it("with only what finance's file has today, ZUGFeRD works and XRechnung needs the emails and reference", () => {
+    const r = readInvoiceXlsx(teilrechnungXlsx({ asFinanceHasIt: true }));
+    expect(r.deductions.map((d) => d.description)).toEqual(["Teilrechnung 1", "Teilrechnung 2"]);
+    expect(hasBlockingIssues(validate(r.invoice, "zugferd"))).toBe(false);
+    expect(validate(r.invoice, "xrechnung").filter((i) => i.severity === "error").map((i) => i.field).sort())
+      .toEqual(["BG-6", "BT-10", "BT-34", "BT-49"]);
+  });
+
+  it("lists deduction rows without invoice numbers so they can be filled in", () => {
     const xlsx = buildXlsx([{ name: "Rechnung", cells: {
       F1: "Rechnungsnummer: 1", A15: "Leistungsposition", F15: "Honorar",
       A16: "1. Planung", F16: 100, A17: "Zwischensumme", F17: { f: "SUM(F16)", v: 100 },
       A18: "abzgl. Zahlungen", A19: "Teilrechnung 1", F19: 40, A20: "Summe", F20: 60,
     } }]);
     const r = readInvoiceXlsx(xlsx);
-    expect(r.issues.map((i) => i.rule)).toContain("EXCEL-REFS");
+    expect(r.deductions).toEqual([{ description: "Teilrechnung 1" }]);
+    expect(validate(r.invoice, "zugferd").find((i) => i.rule === "REF-MISSING")?.severity).toBe("warning");
     expect(computeTotals(r.invoice).lineTotal).toBe(6000);
   });
 

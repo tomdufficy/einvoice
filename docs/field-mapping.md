@@ -25,14 +25,14 @@ The sheet named "Rechnung" is read (otherwise the first sheet).
 | Line below `Mit freundlichen Grüßen` (up to the first comma) | Seller contact name | BT-41 |
 | `T: +45 …` in the page footer | Seller contact phone | BT-42 |
 
-## What the file needs on top for XRechnung
+## Values the file does not have
 
-Finance's current file has everything ZUGFeRD needs except one thing, and XRechnung needs a few more.
-The app reads these when they are added:
+Finance's current file has everything ZUGFeRD needs. XRechnung needs a few more values, and the earlier
+invoice numbers are recommended. Each can be typed into the app, or added to the file, where the app reads it:
 
-| Add | Example | Needed for |
+| Add to the file | Example | Needed for |
 |---|---|---|
-| Invoice number and date in each deduction row | `Teilrechnung 1 (Nr. 26045 vom 15.11.2026)` | Both (BG-3) |
+| Invoice number and date in each deduction row | `Teilrechnung 1 (Nr. 26045 vom 15.11.2026)` | Recommended (BG-3) |
 | A line in our address block | `E-Mail: rechnung@firma.example` | XRechnung (BT-34, BT-43) |
 | A line in the customer's address block | `E-Mail: eingang@kunde.example` | XRechnung (BT-49) |
 | A label row like `Betreff:` | `Ihre Referenz:` `BV-2025-17` (or `Leitweg-ID:` for public clients) | XRechnung (BT-10) |
