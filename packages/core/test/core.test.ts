@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computeTotals, hasBlockingIssues, ibanIsValid, sampleInvoice, toCents, toXRechnungUbl, validate, vatOf, type Invoice } from "../src";
+import { computeTotals, hasBlockingIssues, ibanIsValid, invoiceFileName, sampleInvoice, toCents, toXRechnungUbl, validate, vatOf, type Invoice } from "../src";
 
 describe("money", () => {
   it("parses decimals without float drift", () => {
@@ -70,5 +70,22 @@ describe("XRechnung writer", () => {
   it("escapes special characters", () => {
     const xml = toXRechnungUbl({ ...sampleInvoice, buyer: { ...sampleInvoice.buyer, name: "Müller & Söhne <GmbH>" } });
     expect(xml).toContain("Müller &amp; Söhne &lt;GmbH&gt;");
+  });
+});
+
+describe("file name", () => {
+  it("is type, number and customer, safe for Windows", () => {
+    const inv = structuredClone(sampleInvoice);
+    inv.kind = "final";
+    inv.number = "2027/0001";
+    inv.buyer.name = 'Beispiel  Handel: "Süd" GmbH.';
+    expect(invoiceFileName(inv)).toBe("Schlussrechnung_2027-0001_Beispiel-Handel-Süd-GmbH");
+  });
+  it("names a cancellation (384) Stornorechnung and shortens long customer names", () => {
+    const inv = structuredClone(sampleInvoice);
+    inv.kind = "creditOrCancellation";
+    inv.typeCodeOverride = "384";
+    inv.buyer.name = "A".repeat(80);
+    expect(invoiceFileName(inv)).toBe(`Stornorechnung_${inv.number}_${"A".repeat(40)}`);
   });
 });
