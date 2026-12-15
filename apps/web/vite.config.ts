@@ -35,6 +35,8 @@ export default defineConfig({
   build: {
     target: "es2022",
     sourcemap: false,
+    // Never inline files as data: URLs. The CSP (connect-src 'self') blocks fetching them, e.g. the PDF colour profile.
+    assetsInlineLimit: 0,
     rollupOptions: {
       input: {
         main: fileURLToPath(new URL("./index.html", import.meta.url)),
