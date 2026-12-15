@@ -25,6 +25,7 @@
       <ol>
         <li><a href="#how-it-works">How it works</a></li>
         <li><a href="#getting-started">Getting started</a></li>
+        <li><a href="#contents">What the invoice must show</a></li>
         <li><a href="#invoice-types">Invoice types</a></li>
         <li><a href="#checks">Checks and what they mean</a></li>
         <li><a href="#formats">XRechnung or ZUGFeRD</a></li>
@@ -55,19 +56,52 @@
       </ul>
     </section>
 
+    <section class="card" id="contents">
+      <h2 class="eyebrow">What the invoice must show</h2>
+      <p>We bill for services, so every position is a service with its fee. No quantities or unit prices are needed:
+        the app sends each position as one lump sum. German VAT law (<a href="https://www.gesetze-im-internet.de/ustg_1980/__14.html">§ 14 Abs. 4 UStG</a>) requires:</p>
+      <table>
+        <thead><tr><th>Requirement</th><th>Where the app finds it</th></tr></thead>
+        <tbody>
+          <tr><td>Name and address of us and the customer (Nr. 1)</td><td>The two address blocks at the top</td></tr>
+          <tr><td>Our USt-IdNr. (Nr. 2), and for reverse charge also the customer's (EN 16931 rule BR-AE-02)</td><td>The "Umsatzsteuer-Identifikationsnummer" lines</td></tr>
+          <tr><td>Invoice date (Nr. 3)</td><td>The date at the top, editable under Invoice</td></tr>
+          <tr><td>Unique, sequential invoice number (Nr. 4)</td><td>"Rechnungsnummer"</td></tr>
+          <tr><td>Type and scope of the service, "Umfang und Art der sonstigen Leistung" (Nr. 5)</td><td>Each Leistungsposition with its Honorar</td></tr>
+          <tr><td>When the service was performed (Nr. 6). The calendar month is enough (§ 31 Abs. 4 UStDV).</td><td>"Leistungszeitraum"</td></tr>
+          <tr><td>Net fee (Nr. 7)</td><td>The positions, minus earlier Teilrechnungen, plus Nebenkosten</td></tr>
+          <tr><td>VAT rate and amount (Nr. 8), or for reverse charge the note "Steuerschuldnerschaft des Leistungsempfängers" (<a href="https://www.gesetze-im-internet.de/ustg_1980/__14a.html">§ 14a Abs. 5 UStG</a>; "Reverse Charge" is also accepted)</td><td>"zzgl. 19 % USt.", or the reverse-charge sentence</td></tr>
+        </tbody>
+      </table>
+      <p>A Teilrechnung or Schlussrechnung must deduct the fees already invoiced, with the VAT on them
+        (<a href="https://www.gesetze-im-internet.de/ustg_1980/__14.html">§ 14 Abs. 5 UStG</a>). Finance's "abzgl." rows do this, and the app keeps them as deductions.</p>
+      <p>XRechnung also needs the customer's reference (their Leitweg-ID for public-sector customers), our invoice email
+        and the customer's invoice email. Type them under Invoice if the file doesn't have them.</p>
+    </section>
+
     <section class="card" id="invoice-types">
       <h2 class="eyebrow">Invoice types</h2>
       <table>
-        <thead><tr><th>Type</th><th>Code</th><th>Needs earlier invoice number and date</th></tr></thead>
+        <thead><tr><th>Type</th><th>Code</th><th>Earlier invoice number and date</th></tr></thead>
         <tbody>
           <tr><td>Rechnung</td><td>380</td><td>No</td></tr>
           <tr><td>Abschlagsrechnung</td><td>326</td><td>No</td></tr>
-          <tr><td>Schlussrechnung</td><td>380</td><td>Yes, every earlier Abschlagsrechnung</td></tr>
-          <tr><td>Gutschrift / Stornorechnung</td><td>381</td><td>Yes, the invoice it corrects or cancels</td></tr>
-          <tr><td>Kumulative Anzahlungsrechnung</td><td>326</td><td>Yes, the earlier ones</td></tr>
+          <tr><td>Schlussrechnung</td><td>380</td><td>Recommended: every earlier Teil- or Abschlagsrechnung</td></tr>
+          <tr><td>Gutschrift / Stornorechnung</td><td>381</td><td>Recommended: the invoice it corrects or cancels</td></tr>
+          <tr><td>Kumulative Anzahlungsrechnung</td><td>326</td><td>Recommended: the earlier ones</td></tr>
         </tbody>
       </table>
-      <p class="muted">The code is the invoice type code in the e-invoice. The receiving system uses it to tell the types apart.</p>
+      <p class="muted">The code is the invoice type code in the e-invoice. The receiving system uses it to tell the types apart.
+        Earlier invoice numbers are not required by law or by EN 16931. They help the customer match the invoice, so the app
+        asks for them with an orange note.</p>
+      <p>The app chooses the type from the "Betreff" lines in the Excel file:</p>
+      <ul>
+        <li>"Schlussrechnung" → Schlussrechnung.</li>
+        <li>"Gutschrift" or "Storno" → Gutschrift / Stornorechnung.</li>
+        <li>"Teilrechnung", "Abschlag" or "Anzahlung" → Abschlagsrechnung. If it deducts earlier Teilrechnungen ("abzgl."), it is a
+          Kumulative Anzahlungsrechnung: it shows all work to date minus what was already invoiced.</li>
+        <li>Anything else → Rechnung.</li>
+      </ul>
     </section>
 
     <section class="card" id="checks">
@@ -82,13 +116,16 @@
         <thead><tr><th>Message</th><th>What to do</th></tr></thead>
         <tbody>
           <tr><td>Invoice number / date / names / country missing</td><td>Fill in the field in the Excel file.</td></tr>
-          <tr><td>Calculated total does not match the Excel total</td><td>Check quantities, prices and VAT rates in the lines. The app recalculates everything in whole cents.</td></tr>
+          <tr><td>The invoice date comes from the TODAY() formula</td><td>Excel sets this date whenever the file is saved. Check it under Invoice and change it if needed.</td></tr>
+          <tr><td>Could not find the line table</td><td>The row above the positions needs "Leistungsposition" and "Honorar" (or "Betrag").</td></tr>
+          <tr><td>The lines add up to … but the Excel total is … / Calculated total does not match the Excel total</td><td>Check that every position, deduction ("abzgl.") and Nebenkosten row has its amount in the Honorar column. The app adds up in whole cents.</td></tr>
+          <tr><td>Cumulative advance invoices are a known gap in EN 16931</td><td>Nothing to fix. EN 16931 has no own type for this, so the app sends it as an Abschlagsrechnung (326) with the deductions as lines. Expected on every Teilrechnung that deducts earlier ones.</td></tr>
           <tr><td>No earlier invoice is referenced</td><td>Recommended: type the number and date of the earlier invoice(s) under Earlier invoices.</td></tr>
           <tr><td>XRechnung needs a buyer reference</td><td>Type the customer's reference under Invoice. For public-sector customers this is their Leitweg-ID.</td></tr>
           <tr><td>XRechnung needs a seller contact / electronic address</td><td>Type our invoice email and the customer's under Our company and Customer.</td></tr>
           <tr><td>Standard-rated VAT needs a rate above 0%</td><td>Check the VAT rate on that line (normally 19%).</td></tr>
           <tr><td>The IBAN is not valid</td><td>Check the bank details for typos.</td></tr>
-          <tr><td>No delivery date or service period</td><td>Enter when the service was performed.</td></tr>
+          <tr><td>No delivery date or service period</td><td>Add the "Leistungszeitraum" to the Excel file. The month is enough.</td></tr>
           <tr><td>Amount due is negative</td><td>Check whether this should be a Gutschrift / Stornorechnung.</td></tr>
         </tbody>
       </table>
@@ -115,7 +152,8 @@
         <li>Generated files are saved where you choose. Keep them as you keep invoices today.</li>
         <li>When a new version is available, a message appears at the top of the app. Click <strong>Reload</strong> to switch to it.
           If you ignore it, the new version starts the next time you open the app. The version number is at the bottom of the app.</li>
-        <li>For offline use, the app keeps a copy of its own files on this computer. It never stores your invoices.</li>
+        <li>For offline use, the app keeps a copy of its own files on this computer. It never stores your invoices.
+          It remembers only the logo and our invoice email, in this browser on this computer.</li>
       </ul>
     </section>
 
