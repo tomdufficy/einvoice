@@ -1,7 +1,7 @@
 {
   "name": "einvoice",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Local-only converter from finance Excel files to EN 16931 e-invoices (XRechnung / ZUGFeRD).",
   "type": "module",
   "workspaces": [
